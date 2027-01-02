@@ -1,78 +1,80 @@
 {
-  "elements": "5.1.0",
+  "elements": "5.3.0",
   "libraries": {
-    "drishti-kernel": "5.1.0",
-    "drishti-values": "5.1.0",
-    "drishti-visual": "5.1.0",
-    "drishti-keys": "5.1.0",
-    "drishti-resize": "5.1.0",
-    "drishti-app": "5.1.0",
-    "drishti-views-spec": "5.1.0",
-    "drishti-views-core": "5.1.0",
-    "drishti-views-kinds": "5.1.0",
-    "drishti-events-core": "5.1.0",
-    "drishti-events-link": "5.1.0",
-    "drishti-inputs-core": "5.1.0",
-    "drishti-inputs-dates": "5.1.0",
-    "drishti-inputs-code": "5.1.0",
-    "drishti-inputs-forms": "5.1.0",
-    "drishti-inputs-more": "5.1.0",
-    "drishti-inputs-filters": "5.1.0",
-    "drishti-chart-core": "5.1.0",
-    "drishti-chart-kinds": "5.1.0",
-    "drishti-chart-panels": "5.1.0",
-    "drishti-chart-vega": "5.1.0",
-    "drishti-maps": "5.1.0",
-    "drishti-chart-maps": "5.1.0",
-    "drishti-tables": "5.1.0",
-    "drishti-grid-model": "5.1.0",
-    "drishti-grid-window": "5.1.0",
-    "drishti-grid-view": "5.1.0",
-    "drishti-grid-live": "5.1.0",
-    "drishti-graph-core": "5.1.0",
-    "drishti-graph-table": "5.1.0",
-    "drishti-tree-core": "5.1.0",
-    "drishti-tree-grid": "5.1.0",
-    "drishti-tree-spans": "5.1.0",
-    "drishti-tree-decomposition": "5.1.0",
-    "drishti-data-core": "5.1.0",
-    "drishti-data-rdp": "5.1.0",
-    "drishti-designer": "5.1.0",
-    "drishti-views-makers": "5.1.0",
-    "drishti-views-board": "5.1.0",
-    "drishti-views-dense": "5.1.0",
-    "drishti-views-overlays": "5.1.0",
-    "drishti-views-pages": "5.1.0",
-    "drishti-views-shell": "5.1.0",
-    "drishti-views-tabletools": "5.1.0",
-    "drishti-views-threads": "5.1.0",
-    "drishti-icons": "5.1.0",
-    "drishti-chart-report": "5.1.0",
-    "drishti-inputs-approval": "5.1.0",
-    "drishti-tree-sequence": "5.1.0",
-    "drishti-events-inspector": "5.1.0",
-    "drishti-events-mock": "5.1.0",
-    "drishti-sandbox": "5.1.0",
-    "drishti-tree-compare": "5.1.0",
-    "drishti-events-agui": "5.1.0",
-    "drishti-chart-map": "5.1.0",
-    "drishti-chart-map-zoom": "5.1.0",
-    "drishti-grid-xlsx": "5.1.0",
-    "drishti-grid-export": "5.1.0",
-    "drishti-grid-formula": "5.1.0",
-    "drishti-grid-groups": "5.1.0",
-    "drishti-grid-charts": "5.1.0",
-    "drishti-grid-clipboard": "5.1.0",
-    "drishti-grid-detail": "5.1.0",
-    "drishti-grid-fill": "5.1.0",
-    "drishti-grid-headings": "5.1.0",
-    "drishti-grid-chrome": "5.1.0",
-    "drishti-kits": "5.1.0",
-    "drishti-grid-tools": "5.1.0",
-    "drishti-designer-rules": "5.1.0",
-    "drishti-grid-columnar": "5.1.0",
-    "drishti-linked": "5.1.0",
-    "drishti-linked-live": "5.1.0"
+    "drishti-kernel": "5.3.0",
+    "drishti-values": "5.3.0",
+    "drishti-visual": "5.3.0",
+    "drishti-keys": "5.3.0",
+    "drishti-resize": "5.3.0",
+    "drishti-app": "5.3.0",
+    "drishti-views-spec": "5.3.0",
+    "drishti-views-core": "5.3.0",
+    "drishti-views-kinds": "5.3.0",
+    "drishti-events-core": "5.3.0",
+    "drishti-events-link": "5.3.0",
+    "drishti-inputs-core": "5.3.0",
+    "drishti-inputs-dates": "5.3.0",
+    "drishti-inputs-code": "5.3.0",
+    "drishti-inputs-forms": "5.3.0",
+    "drishti-inputs-more": "5.3.0",
+    "drishti-inputs-filters": "5.3.0",
+    "drishti-inputs-runs": "5.3.0",
+    "drishti-chart-core": "5.3.0",
+    "drishti-chart-kinds": "5.3.0",
+    "drishti-chart-panels": "5.3.0",
+    "drishti-chart-vega": "5.3.0",
+    "drishti-maps": "5.3.0",
+    "drishti-chart-maps": "5.3.0",
+    "drishti-tables": "5.3.0",
+    "drishti-grid-model": "5.3.0",
+    "drishti-grid-window": "5.3.0",
+    "drishti-grid-view": "5.3.0",
+    "drishti-grid-live": "5.3.0",
+    "drishti-graph-core": "5.3.0",
+    "drishti-graph-table": "5.3.0",
+    "drishti-tree-core": "5.3.0",
+    "drishti-tree-grid": "5.3.0",
+    "drishti-tree-spans": "5.3.0",
+    "drishti-tree-decomposition": "5.3.0",
+    "drishti-data-core": "5.3.0",
+    "drishti-data-rdp": "5.3.0",
+    "drishti-designer": "5.3.0",
+    "drishti-views-makers": "5.3.0",
+    "drishti-views-board": "5.3.0",
+    "drishti-views-dense": "5.3.0",
+    "drishti-views-drag": "5.3.0",
+    "drishti-views-overlays": "5.3.0",
+    "drishti-views-pages": "5.3.0",
+    "drishti-views-shell": "5.3.0",
+    "drishti-views-tabletools": "5.3.0",
+    "drishti-views-threads": "5.3.0",
+    "drishti-icons": "5.3.0",
+    "drishti-chart-report": "5.3.0",
+    "drishti-inputs-approval": "5.3.0",
+    "drishti-tree-sequence": "5.3.0",
+    "drishti-events-inspector": "5.3.0",
+    "drishti-events-mock": "5.3.0",
+    "drishti-sandbox": "5.3.0",
+    "drishti-tree-compare": "5.3.0",
+    "drishti-events-agui": "5.3.0",
+    "drishti-chart-map": "5.3.0",
+    "drishti-chart-map-zoom": "5.3.0",
+    "drishti-grid-xlsx": "5.3.0",
+    "drishti-grid-export": "5.3.0",
+    "drishti-grid-formula": "5.3.0",
+    "drishti-grid-groups": "5.3.0",
+    "drishti-grid-charts": "5.3.0",
+    "drishti-grid-clipboard": "5.3.0",
+    "drishti-grid-detail": "5.3.0",
+    "drishti-grid-fill": "5.3.0",
+    "drishti-grid-headings": "5.3.0",
+    "drishti-grid-chrome": "5.3.0",
+    "drishti-kits": "5.3.0",
+    "drishti-grid-tools": "5.3.0",
+    "drishti-designer-rules": "5.3.0",
+    "drishti-grid-columnar": "5.3.0",
+    "drishti-linked": "5.3.0",
+    "drishti-linked-live": "5.3.0"
   },
   "requested": [
     "kernel",
@@ -91,6 +93,7 @@
     "inputs-code",
     "inputs-forms",
     "inputs-filters",
+    "inputs-runs",
     "chart-core",
     "chart-kinds",
     "chart-panels",
@@ -114,6 +117,7 @@
     "views-makers",
     "views-board",
     "views-dense",
+    "views-drag",
     "views-overlays",
     "views-pages",
     "views-shell",
@@ -135,11 +139,11 @@
   "files": {
     "THIRD-PARTY-NOTICES.txt": {
       "bytes": 37707,
-      "integrity": "sha384-GeuzOqHQtmGcr9+pD0zbm5H4T/cKNtSNiooTY8Z0Mca9SYeZ1kiZXxuMG7dSaiFH"
+      "integrity": "sha384-6afyU7wcZzxMU5uaehNUBoXYYlowZ56EYtctQR/WINjgkyj+Q8ka5uPgaX+51jFV"
     },
     "custom-elements.json": {
-      "bytes": 220029,
-      "integrity": "sha384-rYkNVk/jfNCTGdZv0gMy7v0+A9vhcs5vTBomDAcJRTN1pAZ8V+3TzzXUqNg74a2I"
+      "bytes": 242132,
+      "integrity": "sha384-t69PInVan6kgsAvGzQNOeUxPVyXU097BdL0ZS3w2G/BiHuOStLRhQGTFQIdJc6nJ"
     },
     "data/formats.yaml": {
       "bytes": 2415,
@@ -150,16 +154,16 @@
       "integrity": "sha384-kpZwpA7EaAwT79FkrPeAXmakxie1lecbdFtAoqBOEGKmp8hIqNMiaPfQJj3mPts5"
     },
     "drishti-elements.cdx.json": {
-      "bytes": 77193,
-      "integrity": "sha384-waZiWV8taEwss5J96HnFO7fmw7G/0imRPx4FkZ2xEidlA/JPnCNHJ5uTjz5l1Tt0"
+      "bytes": 78909,
+      "integrity": "sha384-I+O16aecTFYITtpBhQmG6UuS/yETuwSRftYHFnSjh3PbrwpwRNQIuckJnj6HTnSM"
     },
     "drishti-elements.css": {
-      "bytes": 367115,
-      "integrity": "sha384-QJsf5hsvmds7F3SETe4rA6V9sXzAXXHIdN6TEhMiisdIy5dpQpkSnZlTfHwuhTb1"
+      "bytes": 376087,
+      "integrity": "sha384-KNtjLPYI+jPwzUEvs8umC6eEC5uQpZdHjv8URCr2nD+jGoVntKvFBWx59bkHAuPR"
     },
     "drishti-elements.js": {
-      "bytes": 5070603,
-      "integrity": "sha384-Eqe6pEH6pl8gowVK8jpSjiGkCQKyTid42SaTIR/PPgQxpBJyulunvbgIivqUE+KH"
+      "bytes": 5139418,
+      "integrity": "sha384-UzvIg/xNGGExNoiFrSJ9z+orydAenrm0WWYIv1qS1Bk8kld9OIrRawUwep5KioDE"
     },
     "elements/drishti-data-core/drishti_data-worker.js": {
       "bytes": 5226,
@@ -195,7 +199,7 @@
     },
     "elements/drishti-events-link/drishti_events-worker.js": {
       "bytes": 3102,
-      "integrity": "sha384-InXOl0c+sAFsyyZU7ITGRAcrYk82eKMDbFNu2wpD9H/dCDLICt5WqSTZF5UXFT1L"
+      "integrity": "sha384-9OyYwN6jdpfYxOj/+gaqCri5I0p3Tj/jxlk/VTHMiwxO2ZOVgOs8gchTm0i9kyE3"
     },
     "elements/drishti-graph-core/drishti_graph-layout-worker.js": {
       "bytes": 1322,
@@ -229,6 +233,10 @@
       "bytes": 3152,
       "integrity": "sha384-IhS1Wo7ejmKfIe6MfAXN2l9Glag0vfSDbyLtqGkC/VohPopbkFyXxj7+54cf/0DH"
     },
+    "elements/drishti-inputs-forms/drishti_inputs-forms-rows.js": {
+      "bytes": 7904,
+      "integrity": "sha384-qsVy5tO8ropiTsMjvnvU5qknd+b5MG+ybPS083QfzQuoCNpG+BtvfVIjNHiUHtML"
+    },
     "elements/drishti-kernel/src/drishti_base.js": {
       "bytes": 4553,
       "integrity": "sha384-ZEt6Fjzev5e7apIP6l6nOcnMk6CNIxvzBBKnftHcVSMmpWp59Y64D1N/+EGEbrvF"
@@ -242,8 +250,8 @@
       "integrity": "sha384-EHK1I33BWL4664rsdPfRdlW2uFiUtQyH9NGFEHyDDG/qTS32dVDn17drsh70P+2s"
     },
     "elements/drishti-kernel/src/drishti_manifest.js": {
-      "bytes": 17309,
-      "integrity": "sha384-Gaw6B18iM6mWP64CQw6lti4mEFLDjVev16soszFJ6u7DJctTJ+u/WDS2RBHj9KlQ"
+      "bytes": 16454,
+      "integrity": "sha384-F8wGXNQgZzTLh+aNbed8y+O8kXe0gd1v5NZwzKxTwJySZrHl/Z2JnYAiIzFsASTa"
     },
     "elements/drishti-kernel/src/drishti_pace.js": {
       "bytes": 1349,
@@ -263,11 +271,11 @@
     },
     "elements/drishti-kits/drishti_kits-react.js": {
       "bytes": 4614,
-      "integrity": "sha384-LZ12ZoylwHjU1zI5sWyStOfwyr+rgHOpHhvG1/lwailAIpJ0zoWV+AQHYijIWEZu"
+      "integrity": "sha384-+y7foImNYthz4BsJSNGEr5oon+ehL9WturuqNvkkTWAJ06stAak1CoafNfzT4eyt"
     },
     "elements/drishti-kits/drishti_kits-vue.js": {
       "bytes": 5786,
-      "integrity": "sha384-3QozokxEqQFpCwTCRBsQpApwuJbKNMTyQlVCg+word97h2F4Bz0q6sZNtNMqDPrt"
+      "integrity": "sha384-GytyiEG/WM8K4wZf2GMls60PzuX+y3JuJQKJOXA53PbiibUp2ZnhB6SeCeASdfzb"
     },
     "elements/drishti-sandbox/contract/drishti_declaration-1.schema.json": {
       "bytes": 8592,

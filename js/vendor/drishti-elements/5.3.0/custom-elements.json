@@ -3,7 +3,7 @@
   "readme": "docs/WEB_COMPONENTS.md",
   "package": {
     "name": "drishti-elements",
-    "version": "5.1.0"
+    "version": "5.3.0"
   },
   "modules": [
     {
@@ -5828,6 +5828,649 @@
     },
     {
       "kind": "javascript-module",
+      "path": "elements/drishti-inputs-runs/src/drishti_index.js",
+      "declarations": [
+        {
+          "kind": "class",
+          "name": "DrishtiBulkBarElement",
+          "tagName": "drishti-bulk-bar",
+          "customElement": true,
+          "description": "The Save bar of changes made in a table or grid and of a selection of its rows: the counts in words, Save, Discard and the actions. <drishti-bulk-bar> of drishti-inputs-runs; no shadow root; not form-associated",
+          "attributes": [
+            {
+              "name": "action",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "as-of",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "calendar",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "help",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "the name of the region (read when the element joins the page)",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Changes to many rows'",
+              "fieldName": "label"
+            },
+            {
+              "name": "mask",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "max",
+              "description": "the most rows in one send (1..500) (read when the element joins the page)",
+              "type": {
+                "text": "number"
+              },
+              "default": "500",
+              "fieldName": "max"
+            },
+            {
+              "name": "min",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "mode",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "name",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "options-json",
+              "description": "Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). (read when the element joins the page)",
+              "type": {
+                "text": "JSON"
+              }
+            },
+            {
+              "name": "placeholder",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "required",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "step",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "value",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Reads and sets whether the bar is off. (read and write)",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "description": "Every option at once (`BulkBarOptions`); setting it draws the element again. (read and write)",
+              "type": {
+                "text": "BulkBarOptions"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The pending records, read only in effect: {key, values, version} in the order the rows were first changed. (read and write)",
+              "type": {
+                "text": "Array<{ key: string; values: Record<string, unknown>; version?: unknown }>"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Moves the focus to the first button that stands."
+            }
+          ],
+          "events": [
+            {
+              "name": "drishti:action",
+              "type": {
+                "text": "{ id: string, keys: string[] }"
+              },
+              "description": "The reader pressed an action on the selected rows (off while none or more than max are selected)."
+            },
+            {
+              "name": "drishti:change",
+              "type": {
+                "text": "{ count: number }"
+              },
+              "description": "The number of changed rows is now `count`; the table or grid redraws its not-saved marks."
+            },
+            {
+              "name": "drishti:discard",
+              "type": {
+                "text": "{}"
+              },
+              "description": "The reader pressed Discard: every change is forgotten."
+            },
+            {
+              "name": "drishti:save",
+              "type": {
+                "text": "{ records: Array<{key: string, values: Object, version: *}> }"
+              },
+              "description": "The reader pressed Save: once, until the host calls saved, failed or setProblems."
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "DrishtiProgressElement",
+          "tagName": "drishti-progress",
+          "customElement": true,
+          "description": "The runs of one long job: the newest as a bar or as steps, earlier runs as a short list; each end said once per run. <drishti-progress> of drishti-inputs-runs; no shadow root; not form-associated",
+          "attributes": [
+            {
+              "name": "action",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "as-of",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "calendar",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "help",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "the name of the group (read when the element joins the page)",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Progress'",
+              "fieldName": "label"
+            },
+            {
+              "name": "mask",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "max",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "min",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "mode",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "name",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "options-json",
+              "description": "Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). (read when the element joins the page)",
+              "type": {
+                "text": "JSON"
+              }
+            },
+            {
+              "name": "placeholder",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "required",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "step",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "value",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Reads and sets whether the panel is off; the panel has no input of its own, only Cancel. (read and write)",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "description": "Every option at once (`ProgressOptions`); setting it draws the element again. (read and write)",
+              "type": {
+                "text": "ProgressOptions"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The run rows last given, newest first; setting them is the live path (setRows). (read and write)",
+              "type": {
+                "text": "Array<Record<string, unknown>>"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Moves the focus to Cancel when it is offered (else nothing: the panel has no other control)."
+            }
+          ],
+          "events": [
+            {
+              "name": "drishti:cancel",
+              "type": {
+                "text": "{ id: string }"
+              },
+              "description": "The reader asked to cancel the newest running run: the host confirms and runs the cancel."
+            },
+            {
+              "name": "drishti:cancelled",
+              "type": {
+                "text": "{ run: Object }"
+              },
+              "description": "A run first seen not ended was cancelled, as the server says it (never on the press of Cancel)."
+            },
+            {
+              "name": "drishti:done",
+              "type": {
+                "text": "{ run: Object }"
+              },
+              "description": "A run first seen not ended is now done (once per run; `run` is a copy of the row)."
+            },
+            {
+              "name": "drishti:failed",
+              "type": {
+                "text": "{ run: Object }"
+              },
+              "description": "A run first seen not ended has failed (once per run)."
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        },
+        {
+          "kind": "class",
+          "name": "DrishtiUploadListElement",
+          "tagName": "drishti-upload-list",
+          "customElement": true,
+          "description": "The file list of an upload: a large drop area, then one card per file with its state in words, its progress, the server's checks and Cancel or Remove. The host sends each file and reports back. <drishti-upload-list> of drishti-inputs-runs; no shadow root; not form-associated",
+          "attributes": [
+            {
+              "name": "action",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "as-of",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "calendar",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "disabled",
+              "description": "nothing can be chosen or removed (read when the element joins the page)",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "help",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "label",
+              "description": "the name of the group, shown above the zone (read when the element joins the page)",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Files'",
+              "fieldName": "label"
+            },
+            {
+              "name": "mask",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "max",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "min",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "mode",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "name",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "options-json",
+              "description": "Every option at once as one JSON object, read when the element joins the page (the `options` property takes the same object). (read when the element joins the page)",
+              "type": {
+                "text": "JSON"
+              }
+            },
+            {
+              "name": "placeholder",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "readonly",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "required",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "step",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "value",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            },
+            {
+              "name": "variant",
+              "description": "read when the element joins the page",
+              "type": {
+                "text": "string"
+              }
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "disabled",
+              "description": "Turns the zone and every button off and on; reads true while they are off. (read and write)",
+              "type": {
+                "text": "boolean"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "description": "Every option at once (`UploadListOptions`); setting it draws the element again. (read and write)",
+              "type": {
+                "text": "UploadListOptions"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "description": "The accepted replies, in the order of the files (only empty can be set: a handle is the server's to give). (read and write)",
+              "type": {
+                "text": "Array<{ handle: string; name: string; bytes: number; mediaType: string; checks: Array<{ name: string; ok: boolean; words: string }> }>"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "description": "Focuses the drop zone."
+            }
+          ],
+          "events": [
+            {
+              "name": "drishti:files",
+              "type": {
+                "text": "{ files: Array<{handle: string, name: string, bytes: number, mediaType: string, checks: Array}> }"
+              },
+              "description": "The accepted files changed."
+            },
+            {
+              "name": "drishti:ready",
+              "type": {
+                "text": "{ ready: boolean }"
+              },
+              "description": "Whether there is a file and every card is Ready changed (a Load button follows it)."
+            },
+            {
+              "name": "drishti:refused",
+              "type": {
+                "text": "{ name: string, reason: string }"
+              },
+              "description": "A file was not taken (its ending, its size or one too many): it stays as a refused card."
+            },
+            {
+              "name": "drishti:remove",
+              "type": {
+                "text": "{ id: string, handle: string }"
+              },
+              "description": "The reader removed a card (handle '' while it was going up: the host stops the send)."
+            },
+            {
+              "name": "drishti:send",
+              "type": {
+                "text": "{ id: string, file: File }"
+              },
+              "description": "A file was taken: the host sends it and reports with setProgress, setReply or setRefused."
+            }
+          ],
+          "slots": [],
+          "cssParts": []
+        }
+      ],
+      "exports": [
+        {
+          "kind": "custom-element-definition",
+          "name": "drishti-bulk-bar",
+          "declaration": {
+            "name": "DrishtiBulkBarElement",
+            "module": "elements/drishti-inputs-runs/src/drishti_index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "drishti-progress",
+          "declaration": {
+            "name": "DrishtiProgressElement",
+            "module": "elements/drishti-inputs-runs/src/drishti_index.js"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "drishti-upload-list",
+          "declaration": {
+            "name": "DrishtiUploadListElement",
+            "module": "elements/drishti-inputs-runs/src/drishti_index.js"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "elements/drishti-tree-compare/src/drishti_index.js",
       "declarations": [
         {
@@ -5973,8 +6616,18 @@
             },
             {
               "kind": "method",
+              "name": "answerMove",
+              "description": "The page's answer to a move (`key`, `{refused: words}` sends the node back with the words; else it stays until the data is drawn)."
+            },
+            {
+              "kind": "method",
               "name": "mount",
               "description": "Draws the tree again from the current data, options and attributes."
+            },
+            {
+              "kind": "method",
+              "name": "undrag",
+              "description": "Takes the drag layer off the tree (the element does it itself when it leaves the page or draws again)."
             }
           ],
           "events": [

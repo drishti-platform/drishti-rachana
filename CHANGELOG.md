@@ -5,6 +5,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **Drishti Elements 5.3.0 vendored** (`js/vendor/drishti-elements/5.3.0/`, the pack of commit `dbfb12c0`; every pin moved by `tools/js/vendor_elements.py`): the pack now holds `drishti-inputs-runs` and `drishti-views-drag`, and the rows editor ships as the lazy part `elements/drishti-inputs-forms/drishti_inputs-forms-rows.js`. The Elements 5.3 test reads the pack's libraries.
 - **Painter and Elements 5.3**: the Save bar, the progress element and the upload list are loaded from `drishti-inputs-runs`, the rows
   editor from the part `rows` of `drishti-inputs-forms`, and a dragged move is answered to the panel painter (`answerMove`) and drawn once,
   by its drag layer.

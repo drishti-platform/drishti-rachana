@@ -36,9 +36,9 @@ MODULES = ("elements/drishti-sandbox/src",)
 
 # The libraries Rachana reads (the painter, its inputs, charts, tables, the grid, graph, tree, data, Studio's designer shell, the lazy views parts)
 LIBS = ("kernel,values,visual,keys,resize,app,views-spec,views-core,views-kinds,events-core,events-link,inputs-core,inputs-dates,inputs-code,"
-        "inputs-forms,inputs-filters,chart-core,chart-kinds,chart-panels,chart-vega,maps,chart-maps,tables,grid-model,grid-window,grid-view,"
+        "inputs-forms,inputs-filters,inputs-runs,chart-core,chart-kinds,chart-panels,chart-vega,maps,chart-maps,tables,grid-model,grid-window,grid-view,"
         "grid-live,graph-core,graph-table,tree-core,tree-grid,tree-spans,tree-decomposition,data-core,data-rdp,designer,views-makers,views-board,"
-        "views-dense,views-overlays,views-pages,views-shell,views-tabletools,views-threads,icons,chart-report,inputs-approval,tree-sequence,"
+        "views-dense,views-drag,views-overlays,views-pages,views-shell,views-tabletools,views-threads,icons,chart-report,inputs-approval,tree-sequence,"
         "events-inspector,events-mock,sandbox")
 
 

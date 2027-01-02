@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:79010ca7-5610-52e2-9eba-ee39514eec6e",
+  "serialNumber": "urn:uuid:ce2d344f-ebcc-5b72-a378-00f503b5fc49",
   "version": 1,
   "metadata": {
     "tools": {
@@ -9,7 +9,7 @@
         {
           "type": "application",
           "name": "tools/elements/sbom.py",
-          "version": "5.1.0"
+          "version": "5.3.0"
         }
       ]
     },
@@ -17,7 +17,7 @@
       "type": "library",
       "bom-ref": "drishti-elements",
       "name": "drishti-elements",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "licenses": [
         {
           "license": {
@@ -46,7 +46,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-app",
       "name": "drishti-app",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The application shell, command line and palette, dock, as-of control, API client, route state, selection chip, tour",
       "licenses": [
         {
@@ -70,7 +70,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-core",
       "name": "drishti-chart-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The chart spec over ECharts: the axis kinds and the map, Explain, the studio, export, <drishti-chart>",
       "licenses": [
         {
@@ -94,7 +94,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-kinds",
       "name": "drishti-chart-kinds",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Pie, donut, gauge, treemap, sankey, radar, violin, ridgeline, curve, density, lollipop, 3D trace, segmented, matrix, calendar",
       "licenses": [
         {
@@ -118,7 +118,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-map",
       "name": "drishti-chart-map",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The map panel of the painter's charts (a lazy part)",
       "licenses": [
         {
@@ -142,7 +142,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-map-zoom",
       "name": "drishti-chart-map-zoom",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The drill crumb, region shading and place pick of a map (a lazy part)",
       "licenses": [
         {
@@ -166,7 +166,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-maps",
       "name": "drishti-chart-maps",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The chart's map kind and MapView (ranking and table modes)",
       "licenses": [
         {
@@ -190,7 +190,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-panels",
       "name": "drishti-chart-panels",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The painter's charts: panelOption and PanelCharts",
       "licenses": [
         {
@@ -214,7 +214,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-report",
       "name": "drishti-chart-report",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "A report page's charts, drawn from the server's answers (loaded on demand)",
       "licenses": [
         {
@@ -238,7 +238,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-chart-vega",
       "name": "drishti-chart-vega",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Vega-Lite translated into the chart spec",
       "licenses": [
         {
@@ -262,7 +262,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-data-core",
       "name": "drishti-data-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "One data-source contract (memory, REST, server-side rows, Arrow, live), the Arrow client and the data worker",
       "licenses": [
         {
@@ -286,7 +286,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-data-rdp",
       "name": "drishti-data-rdp",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The Data Protocol client: rdpSource and its wire",
       "licenses": [
         {
@@ -310,7 +310,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-designer",
       "name": "drishti-designer",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The designer kit: layout canvas, palette, inspector, outline, YAML pane, undo and redo, the designer shell",
       "licenses": [
         {
@@ -334,7 +334,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-designer-rules",
       "name": "drishti-designer-rules",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The Format pane's rules and conditional-format editor: rule cards, colour scales, icons, colour per value (a lazy part of drishti-designer)",
       "licenses": [
         {
@@ -358,7 +358,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-events-agui",
       "name": "drishti-events-agui",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "AG-UI codec, turn reducer and turn view (a lazy part)",
       "licenses": [
         {
@@ -382,7 +382,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-events-core",
       "name": "drishti-events-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Events in the page and across tabs: topics, publish and subscribe, request and reply, streams",
       "licenses": [
         {
@@ -406,7 +406,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-events-inspector",
       "name": "drishti-events-inspector",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The events inspector on drishti-grid (loaded on demand)",
       "licenses": [
         {
@@ -430,7 +430,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-events-link",
       "name": "drishti-events-link",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Events with a server: connection, outbox, sequence, transports, status, the shared hub",
       "licenses": [
         {
@@ -454,7 +454,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-events-mock",
       "name": "drishti-events-mock",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The events mock server and MockTabs (loaded on demand)",
       "licenses": [
         {
@@ -478,7 +478,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-graph-core",
       "name": "drishti-graph-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Networks on a canvas for thousands of nodes: layouts, paths, groups, selection, an adjacency table, graph diff",
       "licenses": [
         {
@@ -502,7 +502,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-graph-table",
       "name": "drishti-graph-table",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The graph's tables on drishti-grid, added to the graph through graph.panel",
       "licenses": [
         {
@@ -526,7 +526,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-charts",
       "name": "drishti-grid-charts",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Range charts and pivot charts of a grid (a lazy part)",
       "licenses": [
         {
@@ -550,7 +550,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-chrome",
       "name": "drishti-grid-chrome",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Side panel, status items, menu items, overlays, tooltips and cell notes of a grid (a lazy part)",
       "licenses": [
         {
@@ -574,7 +574,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-clipboard",
       "name": "drishti-grid-clipboard",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "HTML table copy and paste of a grid (a lazy part)",
       "licenses": [
         {
@@ -598,7 +598,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-columnar",
       "name": "drishti-grid-columnar",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "A grid row model with no object per row: typed-array columns, dictionary-encoded text",
       "licenses": [
         {
@@ -622,7 +622,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-detail",
       "name": "drishti-grid-detail",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Master-detail panels of a grid (a lazy part)",
       "licenses": [
         {
@@ -646,7 +646,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-export",
       "name": "drishti-grid-export",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Workbook and CSV export II: styles, merged headings, formulas, several sheets, deflate (a lazy part)",
       "licenses": [
         {
@@ -670,7 +670,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-fill",
       "name": "drishti-grid-fill",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Fill handle of a grid (a lazy part)",
       "licenses": [
         {
@@ -694,7 +694,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-formula",
       "name": "drishti-grid-formula",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Calculated columns and cell formulas of a grid (a lazy part)",
       "licenses": [
         {
@@ -718,7 +718,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-groups",
       "name": "drishti-grid-groups",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Sticky group rows of a grouped grid (a lazy part)",
       "licenses": [
         {
@@ -742,7 +742,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-headings",
       "name": "drishti-grid-headings",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Heading drag, pin zones, group well, locks and keys of a grid (a lazy part)",
       "licenses": [
         {
@@ -766,7 +766,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-live",
       "name": "drishti-grid-live",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "A live table: live rows, the record panel and live editing",
       "licenses": [
         {
@@ -790,7 +790,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-model",
       "name": "drishti-grid-model",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The grid's engine with no look: columns, row models, pivot, wells, selection, viewport, export",
       "licenses": [
         {
@@ -814,7 +814,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-tools",
       "name": "drishti-grid-tools",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Find, batch bar, set filter and advanced filter of a grid (a lazy part)",
       "licenses": [
         {
@@ -838,7 +838,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-view",
       "name": "drishti-grid-view",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Grid and <drishti-grid>: layouts, densities, menus, wells UI, editors, cell drawings",
       "licenses": [
         {
@@ -862,7 +862,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-window",
       "name": "drishti-grid-window",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The window row model for live sets and the pager over any row model",
       "licenses": [
         {
@@ -886,7 +886,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-grid-xlsx",
       "name": "drishti-grid-xlsx",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Plain Excel export, the zip writer and Excel formats (a lazy part)",
       "licenses": [
         {
@@ -910,7 +910,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-icons",
       "name": "drishti-icons",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The icon library",
       "licenses": [
         {
@@ -934,7 +934,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-approval",
       "name": "drishti-inputs-approval",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The approval panel",
       "licenses": [
         {
@@ -958,7 +958,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-code",
       "name": "drishti-inputs-code",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The code editor and diff over CodeMirror",
       "licenses": [
         {
@@ -982,7 +982,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-core",
       "name": "drishti-inputs-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Buttons, switch, select, multi-select, combobox, tree picker, tabs, split pane, lists: the everyday controls",
       "licenses": [
         {
@@ -1006,7 +1006,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-dates",
       "name": "drishti-inputs-dates",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Date, date-range, time and date-time pickers with holiday calendars",
       "licenses": [
         {
@@ -1030,7 +1030,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-filters",
       "name": "drishti-inputs-filters",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The filter bar, the query builder and the what-if controls",
       "licenses": [
         {
@@ -1054,7 +1054,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-forms",
       "name": "drishti-inputs-forms",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Forms from a schema, the guarded action, column mapping, a page's own fields upgraded",
       "licenses": [
         {
@@ -1078,7 +1078,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-inputs-more",
       "name": "drishti-inputs-more",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Number input, slider, masked text, tags input, accordion and wizard",
       "licenses": [
         {
@@ -1100,9 +1100,33 @@
     },
     {
       "type": "library",
+      "bom-ref": "elements:drishti-inputs-runs",
+      "name": "drishti-inputs-runs",
+      "version": "5.3.0",
+      "description": "Job progress, bulk Save bar, upload file list",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary: see LICENSE (no licence is granted without a written agreement)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "drishti:bundle",
+          "value": "elements/drishti-inputs-runs/drishti_inputs_runs.js"
+        },
+        {
+          "name": "drishti:stability",
+          "value": "preview"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "elements:drishti-kernel",
       "name": "drishti-kernel",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The kernel: base path, DOM maker, events, theme tokens, dialogs and toasts, the loader and the registry; imports no library",
       "licenses": [
         {
@@ -1126,7 +1150,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-keys",
       "name": "drishti-keys",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The key registry and key maps (Drishti.GridKeys)",
       "licenses": [
         {
@@ -1150,7 +1174,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-kits",
       "name": "drishti-kits",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Typed React, Vue, Angular and Svelte kits for every custom element (one binding)",
       "licenses": [
         {
@@ -1174,7 +1198,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-linked",
       "name": "drishti-linked",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The page frame, selection contexts, the re-ask coordinator, the page clock, the answer marks and their pills (a linked painter for views)",
       "licenses": [
         {
@@ -1198,7 +1222,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-linked-live",
       "name": "drishti-linked-live",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Live-delta adapter, incremental live chart, frame consumers and link state of linked pages (a lazy part of drishti-linked)",
       "licenses": [
         {
@@ -1222,7 +1246,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-maps",
       "name": "drishti-maps",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Map projections, the world's regions, the shape loader and the map helper",
       "licenses": [
         {
@@ -1246,7 +1270,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-resize",
       "name": "drishti-resize",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Resize handles for panels and tables",
       "licenses": [
         {
@@ -1270,7 +1294,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-sandbox",
       "name": "drishti-sandbox",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Sandboxed generated panels: the host (DrishtiSandbox), the shared node builder (DrishtiNodes), the frame runtime and contract files",
       "licenses": [
         {
@@ -1294,7 +1318,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tables",
       "name": "drishti-tables",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "A page's own tables, sorted, filtered and selected, and the plain renderer",
       "licenses": [
         {
@@ -1318,7 +1342,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-compare",
       "name": "drishti-tree-compare",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Run compare: two aligned span waterfalls with change tones and deltas (a lazy part)",
       "licenses": [
         {
@@ -1342,7 +1366,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-core",
       "name": "drishti-tree-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Hierarchies as an org chart, a sunburst or an icicle, with measures, an edit mode and the outline of an authoring screen",
       "licenses": [
         {
@@ -1366,7 +1390,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-decomposition",
       "name": "drishti-tree-decomposition",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The decomposition tree",
       "licenses": [
         {
@@ -1390,7 +1414,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-grid",
       "name": "drishti-tree-grid",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The indented tree with measures, on the grid's tree data, and the table tree",
       "licenses": [
         {
@@ -1414,7 +1438,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-sequence",
       "name": "drishti-tree-sequence",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Sequence diagrams",
       "licenses": [
         {
@@ -1438,7 +1462,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-tree-spans",
       "name": "drishti-tree-spans",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Spans: a trace, a Gantt chart and a timeline of one shared time axis",
       "licenses": [
         {
@@ -1462,7 +1486,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-values",
       "name": "drishti-values",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Number and date formats, parsing, CSV, the filter model, chips, aggregation, restricted values, states, the as-of value",
       "licenses": [
         {
@@ -1486,7 +1510,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-board",
       "name": "drishti-views-board",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Board: cards in columns and lanes",
       "licenses": [
         {
@@ -1510,7 +1534,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-core",
       "name": "drishti-views-core",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The painter: paint, frames and states of panels, layout, cells, state, patches, controls, forms, datasets, live, <elements-view>, the registry of kinds",
       "licenses": [
         {
@@ -1534,7 +1558,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-dense",
       "name": "drishti-views-dense",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Dense screens: tiles, a line or chips",
       "licenses": [
         {
@@ -1556,9 +1580,33 @@
     },
     {
       "type": "library",
+      "bom-ref": "elements:drishti-views-drag",
+      "name": "drishti-views-drag",
+      "version": "5.3.0",
+      "description": "Drag layer of the painted view (move, reorder, drop, Move to…)",
+      "licenses": [
+        {
+          "license": {
+            "name": "Proprietary: see LICENSE (no licence is granted without a written agreement)"
+          }
+        }
+      ],
+      "properties": [
+        {
+          "name": "drishti:bundle",
+          "value": "elements/drishti-views-drag/drishti_views_drag.js"
+        },
+        {
+          "name": "drishti:stability",
+          "value": "preview"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "elements:drishti-views-kinds",
       "name": "drishti-views-kinds",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The standard kinds: tables, charts, tabs, data kinds, page kinds",
       "licenses": [
         {
@@ -1582,7 +1630,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-makers",
       "name": "drishti-views-makers",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Makers: drill and the painters of the dataset and flow kinds",
       "licenses": [
         {
@@ -1606,7 +1654,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-overlays",
       "name": "drishti-views-overlays",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Overlays: dialogs, drawers, the form answer, menus",
       "licenses": [
         {
@@ -1630,7 +1678,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-pages",
       "name": "drishti-views-pages",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Page kinds: group, prose, image, alert, row actions and the submit bar",
       "licenses": [
         {
@@ -1654,7 +1702,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-shell",
       "name": "drishti-views-shell",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The page chrome: the Shell and <elements-shell>",
       "licenses": [
         {
@@ -1678,7 +1726,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-spec",
       "name": "drishti-views-spec",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "The contract of views: schema, validator and builders (no DOM)",
       "licenses": [
         {
@@ -1702,7 +1750,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-tabletools",
       "name": "drishti-views-tabletools",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Table tools: the table as a tree, the column menu, the pivot",
       "licenses": [
         {
@@ -1726,7 +1774,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-views-threads",
       "name": "drishti-views-threads",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Threads: a discussion over a dataset",
       "licenses": [
         {
@@ -1750,7 +1798,7 @@
       "type": "library",
       "bom-ref": "elements:drishti-visual",
       "name": "drishti-visual",
-      "version": "5.1.0",
+      "version": "5.3.0",
       "description": "Tone and ramp colours, sparkline, Explain's drawing, the figure tile",
       "licenses": [
         {
@@ -2174,6 +2222,7 @@
         "elements:drishti-inputs-filters",
         "elements:drishti-inputs-forms",
         "elements:drishti-inputs-more",
+        "elements:drishti-inputs-runs",
         "elements:drishti-kernel",
         "elements:drishti-keys",
         "elements:drishti-kits",
@@ -2193,6 +2242,7 @@
         "elements:drishti-views-board",
         "elements:drishti-views-core",
         "elements:drishti-views-dense",
+        "elements:drishti-views-drag",
         "elements:drishti-views-kinds",
         "elements:drishti-views-makers",
         "elements:drishti-views-overlays",
@@ -2567,6 +2617,13 @@
       ]
     },
     {
+      "ref": "elements:drishti-inputs-runs",
+      "dependsOn": [
+        "elements:drishti-inputs-core",
+        "elements:drishti-kernel"
+      ]
+    },
+    {
       "ref": "elements:drishti-kernel",
       "dependsOn": []
     },
@@ -2707,6 +2764,13 @@
     },
     {
       "ref": "elements:drishti-views-dense",
+      "dependsOn": [
+        "elements:drishti-kernel",
+        "elements:drishti-views-core"
+      ]
+    },
+    {
+      "ref": "elements:drishti-views-drag",
       "dependsOn": [
         "elements:drishti-kernel",
         "elements:drishti-views-core"

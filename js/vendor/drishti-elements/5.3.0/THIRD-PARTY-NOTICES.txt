@@ -1,4 +1,4 @@
-Drishti Elements 5.1.0: third-party notices
+Drishti Elements 5.3.0: third-party notices
 
 Drishti Elements ships the third-party software below, each under its own licence. This file is generated from vendor/VENDOR.md
 by tools/elements/dist.py; the licence files also sit beside each library under vendor/.

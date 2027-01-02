@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository.
  */
-/* Drishti Elements 5.1.0, packed by tools/elements/cli.py pack: drishti-kernel 5.1.0, drishti-values 5.1.0, drishti-visual 5.1.0, drishti-keys 5.1.0, drishti-resize 5.1.0, drishti-app 5.1.0, drishti-views-spec 5.1.0, drishti-views-core 5.1.0, drishti-views-kinds 5.1.0, drishti-events-core 5.1.0, drishti-events-link 5.1.0, drishti-inputs-core 5.1.0, drishti-inputs-dates 5.1.0, drishti-inputs-code 5.1.0, drishti-inputs-forms 5.1.0, drishti-inputs-more 5.1.0, drishti-inputs-filters 5.1.0, drishti-chart-core 5.1.0, drishti-chart-kinds 5.1.0, drishti-chart-panels 5.1.0, drishti-chart-vega 5.1.0, drishti-maps 5.1.0, drishti-chart-maps 5.1.0, drishti-tables 5.1.0, drishti-grid-model 5.1.0, drishti-grid-window 5.1.0, drishti-grid-view 5.1.0, drishti-grid-live 5.1.0, drishti-graph-core 5.1.0, drishti-graph-table 5.1.0, drishti-tree-core 5.1.0, drishti-tree-grid 5.1.0, drishti-tree-spans 5.1.0, drishti-tree-decomposition 5.1.0, drishti-data-core 5.1.0, drishti-data-rdp 5.1.0, drishti-designer 5.1.0, drishti-views-makers 5.1.0, drishti-views-board 5.1.0, drishti-views-dense 5.1.0, drishti-views-overlays 5.1.0, drishti-views-pages 5.1.0, drishti-views-shell 5.1.0, drishti-views-tabletools 5.1.0, drishti-views-threads 5.1.0, drishti-icons 5.1.0, drishti-chart-report 5.1.0, drishti-inputs-approval 5.1.0, drishti-tree-sequence 5.1.0, drishti-events-inspector 5.1.0, drishti-events-mock 5.1.0, drishti-sandbox 5.1.0, drishti-tree-compare 5.1.0, drishti-events-agui 5.1.0, drishti-chart-map 5.1.0, drishti-chart-map-zoom 5.1.0, drishti-grid-xlsx 5.1.0, drishti-grid-export 5.1.0, drishti-grid-formula 5.1.0, drishti-grid-groups 5.1.0, drishti-grid-charts 5.1.0, drishti-grid-clipboard 5.1.0, drishti-grid-detail 5.1.0, drishti-grid-fill 5.1.0, drishti-grid-headings 5.1.0, drishti-grid-chrome 5.1.0, drishti-kits 5.1.0, drishti-grid-tools 5.1.0, drishti-designer-rules 5.1.0, drishti-grid-columnar 5.1.0, drishti-linked 5.1.0, drishti-linked-live 5.1.0.
+/* Drishti Elements 5.3.0, packed by tools/elements/cli.py pack: drishti-kernel 5.3.0, drishti-values 5.3.0, drishti-visual 5.3.0, drishti-keys 5.3.0, drishti-resize 5.3.0, drishti-app 5.3.0, drishti-views-spec 5.3.0, drishti-views-core 5.3.0, drishti-views-kinds 5.3.0, drishti-events-core 5.3.0, drishti-events-link 5.3.0, drishti-inputs-core 5.3.0, drishti-inputs-dates 5.3.0, drishti-inputs-code 5.3.0, drishti-inputs-forms 5.3.0, drishti-inputs-more 5.3.0, drishti-inputs-filters 5.3.0, drishti-inputs-runs 5.3.0, drishti-chart-core 5.3.0, drishti-chart-kinds 5.3.0, drishti-chart-panels 5.3.0, drishti-chart-vega 5.3.0, drishti-maps 5.3.0, drishti-chart-maps 5.3.0, drishti-tables 5.3.0, drishti-grid-model 5.3.0, drishti-grid-window 5.3.0, drishti-grid-view 5.3.0, drishti-grid-live 5.3.0, drishti-graph-core 5.3.0, drishti-graph-table 5.3.0, drishti-tree-core 5.3.0, drishti-tree-grid 5.3.0, drishti-tree-spans 5.3.0, drishti-tree-decomposition 5.3.0, drishti-data-core 5.3.0, drishti-data-rdp 5.3.0, drishti-designer 5.3.0, drishti-views-makers 5.3.0, drishti-views-board 5.3.0, drishti-views-dense 5.3.0, drishti-views-drag 5.3.0, drishti-views-overlays 5.3.0, drishti-views-pages 5.3.0, drishti-views-shell 5.3.0, drishti-views-tabletools 5.3.0, drishti-views-threads 5.3.0, drishti-icons 5.3.0, drishti-chart-report 5.3.0, drishti-inputs-approval 5.3.0, drishti-tree-sequence 5.3.0, drishti-events-inspector 5.3.0, drishti-events-mock 5.3.0, drishti-sandbox 5.3.0, drishti-tree-compare 5.3.0, drishti-events-agui 5.3.0, drishti-chart-map 5.3.0, drishti-chart-map-zoom 5.3.0, drishti-grid-xlsx 5.3.0, drishti-grid-export 5.3.0, drishti-grid-formula 5.3.0, drishti-grid-groups 5.3.0, drishti-grid-charts 5.3.0, drishti-grid-clipboard 5.3.0, drishti-grid-detail 5.3.0, drishti-grid-fill 5.3.0, drishti-grid-headings 5.3.0, drishti-grid-chrome 5.3.0, drishti-kits 5.3.0, drishti-grid-tools 5.3.0, drishti-designer-rules 5.3.0, drishti-grid-columnar 5.3.0, drishti-linked 5.3.0, drishti-linked-live 5.3.0.
    Theme: every theme (data-theme on <html>; the default without one). Override a token after this sheet: :root { --d-accent: #0a6; } */
 /* ---- the design tokens ---- */
 /* Drishti design tokens. Colours are defined here and nowhere else.
@@ -2090,6 +2090,74 @@ input[data-di-code-upgraded][hidden], textarea[data-di-code-upgraded][hidden] { 
 .di-query-row { display: flex; flex-wrap: wrap; gap: var(--d-sp-4); }
 .di-query-error { color: var(--d-bad); font-size: var(--d-fs-12); min-height: 1.2em; }
 @media print { .di-whatif .di-slider-track, .di-whatif .di-slider-ticks, .di-whatif .di-number-control, .di-query-row { display: none; } }
+/* ---- elements/drishti-inputs-runs/drishti_inputs-runs.css (drishti-inputs-runs) ---- */
+/* drishti-inputs-runs, Elements 5.3: the run progress (di-runs-), the bulk bar (di-bulk-) and the upload file list, a large drop area and
+   one card per file (di-upload-). Theme tokens only; logical sides only; a state is said in words. */
+
+/* progress */
+.di-runs { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
+.di-runs-now { display: flex; flex-direction: column; gap: var(--d-sp-6); padding-inline-start: var(--d-sp-6); border-inline-start: 3px solid var(--d-border); }
+.di-runs-now[data-state="done"] { border-inline-start-color: var(--d-ok); }
+.di-runs-now[data-state="failed"] { border-inline-start-color: var(--d-bad); }
+.di-runs-now[data-state="cancelled"] { border-inline-start-color: var(--d-warn); }
+.di-runs-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--d-sp-8); }
+.di-runs-state { font-weight: 600; }
+.di-runs-step, .di-runs-pct, .di-runs-time, .di-runs-by { color: var(--d-muted); font-size: var(--d-fs-12); font-variant-numeric: tabular-nums; }
+.di-runs-words { margin: 0; color: var(--d-ink); }
+.di-runs-bar { position: relative; block-size: 8px; border-radius: var(--d-radius-pill); background: var(--d-border); overflow: hidden; }
+.di-runs-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--di-pct, 0%); background: var(--d-accent); border-radius: inherit;
+  transition: inline-size var(--d-dur-base) linear; }
+.di-runs-indeterminate .di-runs-fill { inline-size: 30%; }
+@media (prefers-reduced-motion: no-preference) {
+  .di-runs-indeterminate .di-runs-fill { animation: di-runs-sweep 1.4s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .di-runs-fill { transition: none; } }
+@keyframes di-runs-sweep { from { inset-inline-start: -30%; } to { inset-inline-start: 100%; } }
+.di-runs-steps { display: flex; flex-wrap: wrap; gap: var(--d-sp-4); margin: 0; padding: 0; list-style: none; counter-reset: di-step; }
+.di-runs-stepitem { counter-increment: di-step; padding-block: var(--d-sp-4); padding-inline: var(--d-sp-8); border: 1px solid var(--d-border); border-radius: var(--d-radius-pill);
+  color: var(--d-muted); font-size: var(--d-fs-12); }
+.di-runs-stepitem::before { content: counter(di-step) ". "; }
+.di-runs-stepdone { color: var(--d-ink); border-color: var(--d-ok); }
+.di-runs-stepnow { color: var(--d-ink); border-color: var(--d-accent); font-weight: 600; }
+.di-runs-earlier { display: flex; flex-direction: column; gap: var(--d-sp-4); margin: 0; padding: 0; list-style: none; }
+.di-runs-run { display: flex; flex-wrap: wrap; gap: var(--d-sp-8); align-items: baseline; padding-inline-start: var(--d-sp-6); border-inline-start: 2px solid var(--d-border); }
+.di-runs-run[data-state="done"] { border-inline-start-color: var(--d-ok); }
+.di-runs-run[data-state="failed"] { border-inline-start-color: var(--d-bad); }
+.di-runs-run[data-state="cancelled"] { border-inline-start-color: var(--d-warn); }
+.di-runs-cancel { align-self: flex-start; }
+.di-runs-empty { margin: 0; color: var(--d-muted); }
+
+.di-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); padding: var(--d-sp-6) var(--d-sp-8); border-block-start: 1px solid var(--d-border); color: var(--d-ink); }
+.di-bulk[hidden] { display: none; }
+.di-bulk-status { margin: 0; font-variant-numeric: tabular-nums; }
+.di-bulk-notes { margin: 0; padding: 0; list-style: none; color: var(--d-bad); }
+.di-bulk-notes:empty { display: none; }
+.di-bulk-buttons { display: flex; flex-wrap: wrap; gap: var(--d-sp-6); margin-inline-start: auto; }
+.di-upload { display: flex; flex-direction: column; gap: var(--d-sp-8); color: var(--d-ink); }
+.di-upload-label { margin: 0; font-weight: 600; }
+.di-upload .di-upload-drop .di-upload-zone { display: flex; flex-direction: column; align-items: center; gap: var(--d-sp-6); padding: var(--d-sp-16) var(--d-sp-8); min-block-size: 8rem; justify-content: center; }
+.di-upload .di-upload-drop .di-upload-zone.di-upload-over { border-style: solid; border-color: var(--d-accent); background: var(--d-accent-tint); }
+.di-upload-title { color: var(--d-ink); font-size: var(--d-fs-14); }
+.di-upload-choose { pointer-events: none; }
+.di-upload-files { display: flex; flex-direction: column; gap: var(--d-sp-6); margin: 0; padding: 0; list-style: none; }
+.di-upload-file { display: flex; flex-direction: column; gap: var(--d-sp-4); padding: var(--d-sp-6) var(--d-sp-8); border: 1px solid var(--d-border); border-inline-start-width: 3px; border-radius: var(--d-radius); background: var(--d-surface); }
+.di-upload-file[data-state="sending"] { border-inline-start-color: var(--d-accent); }
+.di-upload-file[data-state="done"] { border-inline-start-color: var(--d-ok); }
+.di-upload-file[data-state="failed"], .di-upload-file[data-state="refused"] { border-inline-start-color: var(--d-bad); }
+.di-upload-top { display: flex; flex-wrap: wrap; align-items: center; gap: var(--d-sp-4) var(--d-sp-8); }
+.di-upload-name { font-weight: 600; overflow-wrap: anywhere; }
+.di-upload-size { color: var(--d-muted); font-size: var(--d-fs-12); font-variant-numeric: tabular-nums; }
+.di-upload-state { font-size: var(--d-fs-12); font-weight: 600; font-variant-numeric: tabular-nums; }
+.di-upload-file[data-state="done"] .di-upload-state { color: var(--d-ok); }
+.di-upload-file[data-state="failed"] .di-upload-state, .di-upload-file[data-state="refused"] .di-upload-state { color: var(--d-bad); }
+.di-upload-bar { position: relative; block-size: 8px; border-radius: var(--d-radius-pill); background: var(--d-border); overflow: hidden; }
+.di-upload-fill { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: var(--di-pct, 0%); background: var(--d-accent); border-radius: inherit; }
+.di-upload-words { margin: 0; color: var(--d-bad); font-size: var(--d-fs-12); }
+.di-upload-checks { display: flex; flex-direction: column; gap: var(--d-sp-2); margin: 0; padding: 0; list-style: none; font-size: var(--d-fs-12); }
+.di-upload-checks li { display: flex; gap: var(--d-sp-6); }
+.di-upload-checks li[data-ok="false"] { color: var(--d-bad); }
+.di-upload-verdict { font-weight: 600; min-inline-size: 4em; }
+.di-upload-remove { margin-inline-start: auto; }
 /* ---- elements/drishti-chart-core/drishti_chart-head.css (drishti-chart-core) ---- */
 /* drishti-chart's look: every colour a drishti-core token (light and dark come with the page's theme), the three densities (data-density
    comfortable, compact, terminal: the grid's), the card  and the studio , the map's ranking  and table  modes,
@@ -3511,6 +3579,36 @@ body.dd-dragging, body.dd-dragging * { cursor: grabbing; user-select: none; }
 .dv-bd-table { border-collapse: collapse; width: 100%; font-size: var(--d-fs-11_5); }
 .dv-bd-table th, .dv-bd-table td { border: 1px solid var(--d-border); padding: var(--d-sp-2) var(--d-sp-6); text-align: start; vertical-align: top; }
 @media (forced-colors: active) { .dv-bd-target, .dv-bd-card.is-selected { outline: 2px solid Highlight; } .dv-bd-card { border-color: CanvasText; } }
+/* ---- elements/drishti-views-drag/drishti_views-drag.css (drishti-views-drag) ---- */
+/* drishti-views's drag layer, Elements 5.3 (dv-drag-), drawn "in place": the item dimmed at its target while the server answers, a refusal
+   in words on the item. Theme tokens only; every state is said in words as well as drawn (never colour alone); logical sides only. */
+.dv-drag-item { cursor: grab; }
+.dv-dragging, .dv-dragging * { cursor: grabbing; user-select: none; }
+.dv-drag-item:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 1px; }
+.dv-drag-ghost { opacity: .35; }
+.dv-drag-lift { position: fixed; inset-inline-start: 0; inset-block-start: 0; z-index: 2147483000; pointer-events: none; max-inline-size: 20rem;
+  transform: translate(calc(var(--dv-drag-x, 0px) + 12px), calc(var(--dv-drag-y, 0px) + 8px)) rotate(-2deg); padding: var(--d-sp-4) var(--d-sp-8);
+  background: var(--d-surface); color: var(--d-ink); border: 1px solid var(--d-accent); border-radius: var(--d-radius); box-shadow: var(--d-shadow);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dv-drag-pending { opacity: .6; outline: 1px dashed var(--d-accent); outline-offset: -1px; }
+tr.dv-drag-pending > td { background: var(--d-accent-tint); }
+.dv-drag-child { margin-inline-start: var(--d-sp-16); }
+.dv-drag-refused { border-inline-start: 3px solid var(--d-bad); }
+tr.dv-drag-refused { border-inline-start: 0; }
+tr.dv-drag-refused > td:first-child { border-inline-start: 3px solid var(--d-bad); }
+tr.dv-drag-refused > td { background: var(--d-bad-tint); }
+.dv-drag-said { display: block; margin-block-start: var(--d-sp-2); font-size: var(--d-fs-12); color: var(--d-muted); }
+.dv-drag-refused .dv-drag-said { color: var(--d-bad); }
+.dv-drag-dismiss { margin-inline-start: var(--d-sp-8); }
+.dv-drag-line-before { box-shadow: inset 0 3px 0 var(--d-accent); }
+.dv-drag-line-after { box-shadow: inset 0 -3px 0 var(--d-accent); }
+.dv-drag-into { outline: 2px solid var(--d-accent); outline-offset: -2px; background: var(--d-accent-tint); }
+.dv-drag-ok { outline: 2px dashed var(--d-ok); outline-offset: -2px; background: var(--d-ok-tint); }
+.dv-drag-no { outline: 2px dashed var(--d-bad); outline-offset: -2px; background: var(--d-bad-tint); cursor: not-allowed; }
+.dv-drag-zone-words { margin: var(--d-sp-6) 0 0; font-size: var(--d-fs-12); font-weight: 600; }
+.dv-drag-ok .dv-drag-zone-words { color: var(--d-ok); }
+.dv-drag-no .dv-drag-zone-words { color: var(--d-bad); }
+@media (prefers-reduced-motion: reduce) { .dv-drag-lift { transform: translate(calc(var(--dv-drag-x, 0px) + 12px), calc(var(--dv-drag-y, 0px) + 8px)); } }
 /* ---- elements/drishti-views-overlays/drishti_views-overlays.css (drishti-views-overlays) ---- */
 /* drishti-views' overlays part: dialogs and drawers, the form answer's problems and notice, the file field, an action's menu (contract 1.5). Every colour a drishti-core
    token (light, dark and the other themes come with the page); nothing inline; a narrow screen gets a full-width sheet. */
