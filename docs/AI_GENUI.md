@@ -40,7 +40,7 @@ flowchart LR
 
 A versioned set of files generated from the specification, so it can never describe a language the compiler does not
 accept: published in [spec/1/ai](../spec/1/ai) by `tools/docs/prompt_kit.py` (a test fails when it is out of date), every panel and example
-also a conformance case. Per-profile cards and choosing examples by the shape of a table are not built.
+also a conformance case.
 
 | File | Size target | Contents |
 |---|---|---|
@@ -53,8 +53,7 @@ also a conformance case. Per-profile cards and choosing examples by the shape of
 | `../sutra.schema.json` | | the JSON Schema, for providers with structured output |
 
 **Layering.** A host puts `system.md` and `grammar-card.md` in context always (about 2,000 tokens), and lets the
-model pull `kinds/*`, `functions.md` and examples through `sutra_examples` when needed. Profiles add their own card
-(`drishti` adds its kinds and sources) in the same format.
+model pull `kinds/*`, `functions.md` and examples through `sutra_examples` when needed.
 
 **Generated, with a gate.** The cards are produced from `rachana.lang.json` and `functions.yaml` by
 `tools/docs/prompt_kit.py`; the reviewed prose and examples live in `tools/docs/prompt_kit/`. Every snippet is compiled as a conformance case.
@@ -64,8 +63,6 @@ model pull `kinds/*`, `functions.md` and examples through `sutra_examples` when 
 `kpi-strip`, `ranking` (bars), `trend` (line or area over time), `breakdown` (donut or pivot), `detail-grid`
 (table with filters), `comparison` (two measures), `distribution` (histogram), `master-detail` (a click fills
 another panel), `map`, `status-board`, `live-blotter`. Each intent has two or three examples of rising size.
-Selection is by intent and by the shape of the caller's table (has a date column, has a low-cardinality text
-column, number of numeric columns), not by embedding search: deterministic and testable.
 
 ## 3. The validate-and-fix loop
 
@@ -164,7 +161,7 @@ column the host marks sensitive.
   "description": "Get the grammar card and reviewed example Sutras for a kind of dashboard.",
   "inputSchema": { "type": "object", "additionalProperties": false, "properties": {
     "intent": { "enum": ["kpi-strip","ranking","trend","breakdown","detail-grid","comparison","distribution","master-detail","map","status-board","live-blotter"] },
-    "tables": { "type": "array", "items": { "type": "string" }, "description": "Table handles; examples are chosen to fit their columns" },
+    "tables": { "type": "array", "items": { "type": "string" }, "description": "Table handles" },
     "kinds":  { "type": "array", "items": { "type": "string" }, "description": "Panel kinds to get reference cards for" },
     "include": { "type": "array", "items": { "enum": ["grammar-card","functions","fix-guide"] } },
     "max":    { "type": "integer", "minimum": 1, "maximum": 5, "default": 2 } } } }
@@ -372,7 +369,7 @@ the date and model ids in `docs/admin/BENCHMARK.md` of the Drishti repository; (
 |---|---|
 | The owner's chatbot on sajhamcpserver | the tool pack; data tools first, then the four tools; dashboards as links or cards under SAJHA's sign-in |
 | Any MCP assistant | through SAJHA, which serves the plugin to any MCP client; data from SAJHA's other tools by `result_ref`, or rows |
-| Drishti (i9) | the same loop in process (Java API): the Drishti profile's card and examples; tables are Drishti's, resolved as the viewer; the result opens as an ephemeral Sutra that can be saved through Drishti's normal review |
+| Drishti (i9) | the same loop in process (Java API): the kit's cards and examples; tables are Drishti's, resolved as the viewer; the result opens as an ephemeral Sutra that can be saved through Drishti's normal review |
 | Another application | the SDK's `validate` and `bind` plus the kit files; its own model and its own tools |
 
 ## 8. Phasing
