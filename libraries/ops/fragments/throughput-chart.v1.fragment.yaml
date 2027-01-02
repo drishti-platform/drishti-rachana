@@ -1,0 +1,48 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: throughput-chart
+version: 1
+doc:
+  summary: Work done and failed through time, against the capacity when one is given.
+  description: >-
+    One row per period: how much was done and, optionally, how much failed. The capacity, when given, is drawn as a
+    dashed line.
+  category: health
+  tags: [throughput, volume, capacity, time]
+  use-when:
+    - "Volume through time is read against what the system can carry."
+  avoid-when:
+    - "Single runs are reviewed: use ops/job-runs."
+    - "Resources are compared at one moment: use ops/capacity-bars."
+  data:
+    table: rows
+    in-words: "One row per period: when it starts, how much was done and optionally how much failed."
+    sample-row: { at: "2026-01-15T09:00:00Z", done: 1200, failed: 3 }
+  example: { use: ops/throughput-chart@1, with: { rows: { from: "$.traffic", columns: { at: WHEN, done: OK, failed: ERR } }, capacity: 2000 } }
+  see-also: [ops/job-runs, ops/capacity-bars]
+  keywords: [throughput, rate, volume, load, backlog]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per period
+    columns:
+      at: { type: datetime, doc: "When the period starts (ISO 8601)" }
+      done: { type: number, doc: "How much was done" }
+      failed: { type: number, optional: true, doc: "How much failed" }
+  capacity: { type: number, optional: true, doc: "What the system can carry in one period; drawn as a dashed line" }
+  title: { type: text, default: Throughput, doc: The panel's title }
+  unit: { type: text, optional: true, doc: "The unit of the axis, such as msg/s" }
+panels:
+  - id: chart
+    kind: area
+    title: arg.title
+    rows: "map(arg.rows, {at: @.at, done: @.done, failed: @.failed})"
+    x: at
+    series:
+      - { label: Done, value: done, tone: accent }
+      - { label: Failed, value: failed, tone: neg }
+    limit: arg.capacity
+    limitLabel: Capacity
+    unit: arg.unit

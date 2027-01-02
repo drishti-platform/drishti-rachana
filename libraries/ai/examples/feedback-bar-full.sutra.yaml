@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: feedback-bar-full-example
+version: 1
+libraries: [ai@1]
+title: { id: "'feedback-bar (full)'" }
+data:
+  reply: { record: { ID: answer-17 } }
+panels:
+  - use: ai/feedback-bar@1
+    as: shown
+    with:
+      title: Was this answer useful?
+      subject: "${$.reply.ID}"
+      comment-label: What was missing
+      submit-label: Send feedback

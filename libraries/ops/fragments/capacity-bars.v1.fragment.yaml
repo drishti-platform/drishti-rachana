@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: capacity-bars
+version: 1
+doc:
+  summary: How full each resource is - used of capacity as a bar, the fullest first, with a word for what is near or over.
+  description: >-
+    One row per resource, sorted by the share used. A resource at or over the warning share is marked Near, and over its
+    capacity Over.
+  category: health
+  tags: [capacity, usage, resources]
+  use-when:
+    - "Disks, pools, queues or quotas are watched for running full."
+  avoid-when:
+    - "Money limits are read with their changes: use core/use-bar-table."
+    - "Volume through time matters: use ops/throughput-chart."
+  data:
+    table: rows
+    in-words: "One row per resource: its name, how much is used, how much it holds and optionally the unit."
+    sample-row: { resource: Data disk, used: 820, capacity: 1000, unit: GB }
+  example: { use: ops/capacity-bars@1, with: { rows: { from: "$.pools", columns: { resource: NAME, used: USED, capacity: SIZE, unit: UNIT } } } }
+  see-also: [ops/health-board, core/use-bar-table]
+  keywords: [capacity, disk, pool, quota, full, utilisation]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per resource
+    columns:
+      resource: { type: text, doc: "The resource" }
+      used: { type: number, doc: "How much is used" }
+      capacity: { type: number, doc: "How much it holds" }
+      unit: { type: text, optional: true, doc: "The unit of both figures" }
+  warn-at: { type: number, default: 0.8, min: 0, max: 1, doc: "The share of the capacity from which a resource is Near" }
+  title: { type: text, default: Capacity, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+panels:
+  - id: bars
+    kind: grid
+    title: arg.title
+    rows: "map(sort(arg.rows, if(@.capacity > 0, @.used / @.capacity, -1), true), {resource: @.resource, used: @.used, capacity: @.capacity, unit: @.unit, share: if(@.capacity > 0, @.used / @.capacity, null), state: if(is_blank(@.capacity) || @.capacity <= 0, '', if(@.used > @.capacity, 'Over', if(@.used >= arg.warn-at * @.capacity, 'Near', 'Within')))})"
+    rowKey: resource
+    bars: [share]
+    empty: arg.empty
+    columns:
+      - { label: Resource, bind: "@.resource" }
+      - { label: Used, bind: "@.used", fmt: amount0 }
+      - { label: Capacity, bind: "@.capacity", fmt: amount0 }
+      - { label: Unit, bind: "@.unit" }
+      - { label: Full, bind: "@.share", fmt: pct0 }
+      - { label: State, bind: "@.state", tone: status }

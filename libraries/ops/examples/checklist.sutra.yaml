@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: checklist-example
+version: 1
+libraries: [ops@1]
+title: { id: "'checklist'" }
+data:
+  runbook:
+    rows:
+      - { STEP: Check the feeds, DONE: true, BY: ana, AT: "2026-01-15T07:00:00Z", NOTE: All arrived }
+      - { STEP: Run the valuation, DONE: true, BY: bo, AT: "2026-01-15T07:20:00Z" }
+      - { STEP: Sign off the report, DONE: false, BY: cy }
+panels:
+  - use: ops/checklist@1
+    with:
+      rows: { from: $.runbook, columns: { step: STEP, done: DONE } }

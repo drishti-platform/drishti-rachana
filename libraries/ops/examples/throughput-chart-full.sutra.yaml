@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: throughput-chart-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'throughput-chart (full)'" }
+data:
+  traffic:
+    rows:
+      - { WHEN: "2026-01-15T09:00:00Z", OK: 1200, ERR: 3 }
+      - { WHEN: "2026-01-15T10:00:00Z", OK: 1650, ERR: 12 }
+      - { WHEN: "2026-01-15T11:00:00Z", OK: 900, ERR: 1 }
+panels:
+  - use: ops/throughput-chart@1
+    as: shown
+    with:
+      title: Messages handled
+      unit: msg
+      capacity: 2000
+      rows: { from: $.traffic, columns: { at: WHEN, done: OK, failed: ERR } }

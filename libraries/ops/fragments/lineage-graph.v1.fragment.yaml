@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: lineage-graph
+version: 1
+doc:
+  summary: Where data comes from and where it goes - sources, steps and outputs joined by what feeds what.
+  description: >-
+    Nodes are datasets, jobs and reports; an edge says that one feeds the next. Nodes are coloured by their kind and laid
+    out from the sources onwards.
+  category: runs
+  tags: [lineage, dependencies, graph]
+  use-when:
+    - "A figure or a dataset is traced back to its sources, or forward to who reads it."
+  avoid-when:
+    - "The steps of one run are read in time: use ops/run-timeline."
+    - "Relations that are not a flow are shown: use core/network-graph."
+  data:
+    table: nodes
+    in-words: "One row per node (id, label and optionally kind) and one row per edge (from, to and optionally a label)."
+    sample-row: { id: trades, label: Trades, kind: dataset }
+  example: { use: ops/lineage-graph@1, with: { nodes: { from: "$.nodes", columns: { id: ID, label: NAME, kind: TYPE } }, edges: { from: "$.edges", columns: { from: SRC, to: DST } } } }
+  see-also: [ops/run-timeline, core/network-graph]
+  keywords: [lineage, provenance, upstream, downstream, dag]
+params:
+  nodes:
+    type: table
+    required: true
+    max-rows: 2000
+    doc: One row per node
+    columns:
+      id: { type: text, doc: "The node's id" }
+      label: { type: text, doc: "The node's name" }
+      kind: { type: text, optional: true, doc: "What it is, such as dataset, job or report; colours the node" }
+  edges:
+    type: table
+    required: true
+    max-rows: 2000
+    doc: One row per edge
+    columns:
+      from: { type: text, doc: "The id of the node that feeds" }
+      to: { type: text, doc: "The id of the node that is fed" }
+      label: { type: text, optional: true, doc: "What is passed" }
+  title: { type: text, default: Lineage, doc: The panel's title }
+panels:
+  - id: graph
+    kind: graph
+    title: arg.title
+    nodes: "map(arg.nodes, {id: @.id, label: @.label, kind: @.kind})"
+    edges: "map(arg.edges, {from: @.from, to: @.to, label: @.label})"
+    label: label
+    group: kind
+    layout: tree

@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: lineage-graph-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'lineage-graph (full)'" }
+data:
+  nodes:
+    rows:
+      - { ID: feed, NAME: Trade feed, TYPE: dataset }
+      - { ID: load, NAME: Daily load, TYPE: job }
+      - { ID: trades, NAME: Trades, TYPE: dataset }
+      - { ID: pnl, NAME: P&L report, TYPE: report }
+  edges:
+    rows:
+      - { SRC: feed, DST: load, WHAT: files }
+      - { SRC: load, DST: trades, WHAT: "1,204 rows" }
+      - { SRC: trades, DST: pnl, WHAT: positions }
+panels:
+  - use: ops/lineage-graph@1
+    as: shown
+    with:
+      title: Where the P&L comes from
+      nodes: { from: $.nodes, columns: { id: ID, label: NAME, kind: TYPE } }
+      edges: { from: $.edges, columns: { from: SRC, to: DST, label: WHAT } }

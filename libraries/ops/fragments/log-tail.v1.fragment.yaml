@@ -1,0 +1,52 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: log-tail
+version: 1
+doc:
+  summary: The newest lines of a log - when, how serious, from what and what it said; errors marked.
+  description: >-
+    One row per line, newest first, and no more than the limit. A line of level error is marked. A click names the line's
+    source and time.
+  category: runs
+  tags: [log, messages, errors]
+  use-when:
+    - "The last lines of a service's log are read while it runs."
+  avoid-when:
+    - "Open problems are tracked: use ops/problem-list."
+    - "Calls with durations and costs are reviewed: use ai/call-log."
+  data:
+    table: rows
+    in-words: "One row per line: when it was written, its level (error, warn, info or debug), optionally its source, and the message."
+    sample-row: { at: "2026-01-15T09:00:01Z", level: error, origin: loader, message: Feed file missing }
+  example: { use: ops/log-tail@1, with: { rows: { from: "$.log", columns: { at: WHEN, level: LEVEL, origin: FROM, message: TEXT } }, limit: 100 } }
+  see-also: [ops/problem-list, ops/job-runs]
+  keywords: [log, tail, console, trace, errors]
+params:
+  rows:
+    type: table
+    required: true
+    doc: One row per line
+    columns:
+      at: { type: datetime, doc: "When it was written (ISO 8601)" }
+      level: { type: text, doc: "error, warn, info or debug" }
+      origin: { type: text, optional: true, doc: "What wrote it" }
+      message: { type: text, doc: "What it said" }
+  limit: { type: integer, default: 100, min: 1, max: 1000, doc: "The most lines shown, the newest" }
+  title: { type: text, default: Log, doc: The panel's title }
+  empty: { type: text, optional: true, doc: "The words shown when there are no rows; the panel's own default when not given" }
+emits:
+  - { name: open, payload: { at: text, origin: text }, doc: A line was chosen }
+panels:
+  - id: log
+    kind: table
+    title: arg.title
+    rows: "map(sort(arg.rows, @.at, true)[:arg.limit], {at: @.at, level: @.level, origin: @.origin, message: @.message})"
+    highlight: "@.level == 'error'"
+    empty: arg.empty
+    columns:
+      - { label: When, bind: "@.at" }
+      - { label: Level, bind: "@.level" }
+      - { label: From, bind: "@.origin" }
+      - { label: Message, bind: "@.message" }
+    emits: [ { name: open, on: row-click, payload: { at: "@.at", origin: "@.origin" } } ]

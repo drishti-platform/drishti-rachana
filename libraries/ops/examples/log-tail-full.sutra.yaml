@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: log-tail-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'log-tail (full)'" }
+data:
+  log:
+    rows:
+      - { WHEN: "2026-01-15T09:00:01Z", LEVEL: info, FROM: loader, TEXT: Reading the feed folder }
+      - { WHEN: "2026-01-15T09:00:04Z", LEVEL: error, FROM: loader, TEXT: Feed file missing }
+      - { WHEN: "2026-01-15T09:00:02Z", LEVEL: warn, FROM: scheduler, TEXT: Run started late }
+panels:
+  - use: ops/log-tail@1
+    as: shown
+    with:
+      title: Loader log
+      limit: 2
+      rows: { from: $.log, columns: { at: WHEN, level: LEVEL, origin: FROM, message: TEXT } }

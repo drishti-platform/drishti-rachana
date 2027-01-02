@@ -1,0 +1,40 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+rachana: 1.9
+fragment: feedback-bar
+version: 1
+doc:
+  summary: Asks whether an answer helped, with an optional comment, and returns what the reader said.
+  description: >-
+    A short form under an answer. The host receives the subject, the verdict and the comment; it decides what to keep.
+  category: answers
+  tags: [feedback, rating, answers]
+  use-when:
+    - "The reader is asked whether a generated answer or screen helped."
+  avoid-when:
+    - "A form with other fields is needed: use core/entry-form."
+    - "A change is approved: use ops/approval-queue."
+  data:
+    in-words: "No table: a subject, the host's own name for what is being judged."
+    sample-row: { subject: answer-17 }
+  example: { use: ai/feedback-bar@1, with: { subject: "${$.reply.ID}" } }
+  see-also: [ai/answer-card, ai/generated-frame]
+  keywords: [feedback, thumbs, helpful, rating, comment]
+params:
+  subject: { type: text, required: true, dynamic: true, doc: "The host's own name for what is judged; sent back unchanged" }
+  title: { type: text, default: "Did this help?", doc: The panel's title }
+  comment-label: { type: text, default: Comment, doc: The label of the comment box }
+  submit-label: { type: text, default: Send, doc: The Send button's text }
+emits:
+  - { name: feedback, payload: { subject: text, values: record }, doc: "The reader answered: the subject and the values (helpful, comment)" }
+panels:
+  - id: bar
+    kind: form
+    title: arg.title
+    submitLabel: arg.submit-label
+    form:
+      fields:
+        - { id: helpful, label: Helpful, type: enum, options: ["yes", "partly", "no"], required: true }
+        - { id: comment, label: arg.comment-label, type: textarea }
+    emits:
+      - { name: feedback, on: submit, payload: { subject: "concat(arg.subject, '')", values: event } }

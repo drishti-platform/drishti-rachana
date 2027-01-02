@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: sla-figure-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'sla-figure (full)'" }
+data:
+  sla: { record: { MET: 0.987, GOAL: 0.99, WINDOW: Last 30 days, MISSED: 4 } }
+panels:
+  - use: ops/sla-figure@1
+    as: shown
+    with:
+      title: Order API availability
+      record: "{attained: $.sla.MET, target: $.sla.GOAL, window: $.sla.WINDOW, missed: $.sla.MISSED}"

@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Drishti Rachana Libraries. Proprietary: see the LICENSE file at the root of this repository.
+# Synthetic demo content.
+rachana: 1.9
+sutra: capacity-bars-full-example
+version: 1
+libraries: [ops@1]
+title: { id: "'capacity-bars (full)'" }
+data:
+  pools:
+    rows:
+      - { NAME: Data disk, USED: 820, SIZE: 1000, UNIT: GB }
+      - { NAME: Worker pool, USED: 12, SIZE: 32, UNIT: threads }
+      - { NAME: Queue, USED: 1100, SIZE: 1000, UNIT: messages }
+panels:
+  - use: ops/capacity-bars@1
+    as: shown
+    with:
+      title: Node resources
+      warn-at: 0.75
+      rows: { from: $.pools, columns: { resource: NAME, used: USED, capacity: SIZE, unit: UNIT } }
