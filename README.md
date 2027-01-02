@@ -39,14 +39,14 @@ panels:
   - { id: by-region, kind: hbar, title: Revenue by region, rows: "group($.sales, 'region', 'revenue')", label: label, value: value, span: 9 }
 ```
 
-## Version 1.12.0
+## Version 1.13.0
 
-Rachana 1.12.0 (Drishti s15) compiles language levels 1.0 to 1.12, paints with Drishti Elements 5.1.0 and builds on Drishti Tools 1.3.1. New:
+Rachana 1.13.0 (Drishti s16) compiles language levels 1.0 to 1.13, paints with Drishti Elements 5.3.0 and builds on Drishti Tools 1.3.1. New at level 1.13:
 
-- **Applications**: pages linked by one application document, with flows in steps, edited tables that send change requests, what-if and preview, painted in the browser.
-- **Code panels** drawn by a reviewed script in a sandbox, with a static check (`check_code`) and one declaration hash on the JVM and in Node.
-- **The GenUI kit's application tools** (describe, check, preview, drive, test, propose) and a tool-call log, off as shipped.
-- **Data sources** for SQL and REST tables from one file, and server-stamped approvals on a form (`stamp:`).
+- **Long jobs** with progress (`job:`), **file uploads** (`upload:`), **server notices** (`on: notice`) and **links to another application**.
+- **Bulk changes** (`form.bulk`), a **rows field** for line items, and **drag and drop** (`reorder`, `reparent`, moves and drops), also by keyboard.
+- **A value shown once** (`once: true` on a write contract): a new access token is shown one time and never kept.
+- The cases of every released level (1.0 to 1.13) are frozen (`conformance/1/FROZEN.sha384`): a later edit of a released case fails the build.
 
 ## What it is made of
 
