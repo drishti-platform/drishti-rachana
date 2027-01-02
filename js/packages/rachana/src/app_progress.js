@@ -2,7 +2,7 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // The panel kind `progress` (SPEC 2.21.2; ViewModel contract 1.13: Dataset.job, ProgressData {dataset, steps, cancel, on}): the runs of a job
-// as the server reports them. The drawing is Drishti Elements' Progress (drishti-inputs-more, Elements 5.3): the newest run as a bar or as
+// as the server reports them. The drawing is Drishti Elements' Progress (drishti-inputs-runs, Elements 5.3): the newest run as a bar or as
 // steps, the earlier runs as a short list, each state in the host's words, Cancel on a running run, and the once-per-run rule (a run that
 // ends raises done, failed or cancelled once; a run that had already ended when the panel first saw it raises nothing). This file is the
 // glue: the `job:` entry's rows go to the element as they arrive; an end the element raises runs the panel's list of that end
@@ -19,7 +19,7 @@ const own = Object.prototype.hasOwnProperty;
 
 export const PROGRESS_KIND = 'progress';
 /** The Elements library that holds the progress element. */
-export const PROGRESS_LIBRARY = 'drishti-inputs-more';
+export const PROGRESS_LIBRARY = 'drishti-inputs-runs';
 export const END_TRIGGERS = Object.freeze(['done', 'failed', 'cancelled']);
 /** The words of this kind (a host may pass its own through options.messages). */
 export const PROGRESS_WORDS = Object.freeze({ runUnpainted: 'The runs cannot be drawn here', runCancelRefused: 'The run was not cancelled: {why}' });

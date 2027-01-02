@@ -36,7 +36,7 @@
 //   notices(kinds)                            the notice kinds this page listens to now (the host tells the page through page.notice(n));
 //                                          a notice is bound as bind({event: {name: 'notice', kind, payload: {title, at, ...fields}}})
 //   barHost(panel) -> Element                 where a bulk panel's Save bar (Elements' BulkBar) is drawn (else the painter's parent)
-// The upload list, the rows editor, the Save bar and the progress element are Drishti Elements 5.3's (drishti-inputs-more, drishti-inputs-forms),
+// The upload list, the rows editor, the Save bar and the progress element are Drishti Elements 5.3's (drishti-inputs-runs, and the part `rows` of drishti-inputs-forms),
 // loaded through elementLibrary; a progress panel's end list is fired by the panel painter host's fireList (the runtime evaluates it).
 //   evaluate(expr, row) -> value | {value} | {error}   an expression of an `each:` record over a selected row (else only `@.<field>`)
 import { el } from './nodes.js';
@@ -270,9 +270,9 @@ export class AppPage {
         }
       });
       p.addEventListener('elements-view:select', (ev) => { const d = ev && ev.detail; if (isObj(d) && d.panel != null) this.picks.set(String(d.panel), Array.isArray(d.keys) ? d.keys.slice() : []); });
-      // the drag layer of the panel painter (Elements 5.3) raises the gesture; the painter checks it, draws it in place and runs the list
-      ['move', 'reorder'].forEach((t) => p.addEventListener('elements-view:' + t, (ev) => { const d = ev && ev.detail; if (isObj(d)) this.move(String(d.panel), Object.assign({}, d, { trigger: t })); }));
-      p.addEventListener('elements-view:drop', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.drop(String(d.panel), d); });
+      // the drag layer of the panel painter (Elements 5.3) raises the gesture and draws it; the painter checks it, runs the list and answers
+      ['move', 'reorder'].forEach((t) => p.addEventListener('elements-view:' + t, (ev) => { const d = ev && ev.detail; if (isObj(d)) this.move(String(d.panel), Object.assign({}, d, { trigger: t }), true); }));
+      p.addEventListener('elements-view:drop', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.drop(String(d.panel), d, true); });
       p.addEventListener('elements-view:move-to', (ev) => { const d = ev && ev.detail; if (isObj(d)) this.moveMenu(String(d.panel), d.key); });
     }
     this.mountBars();
@@ -573,32 +573,44 @@ Object.assign(AppPage.prototype, {
   /**
    * A move gesture on a panel ({trigger: move | reorder, key, to?, lane?, parent?, before?}): checked, drawn in place (pending), then the
    * panel's list for it runs with the event; a refused list puts the item back with the server's words. Answers {ok, why?, ran?}.
+   * `layered`: the panel painter's drag layer raised it; it does the drawing and is answered (answerMove).
    */
-  async move(id, g) {
+  async move(id, g, layered) {
     const panel = findPanel(this.vm, id), spec = dragOf(panel, this.vm);
-    if (!spec) return { ok: false, why: 'this panel offers no move' };
-    const got = moveEvent(spec, panelRows(panel, this.vm), g);
-    if (!got.ok) return got;
-    return this.runMove(spec.panel, got.trigger, got.event, spec.lists[got.trigger]);
+    const got = spec ? moveEvent(spec, panelRows(panel, this.vm), g) : { ok: false, why: 'this panel offers no move' };
+    if (!got.ok) { if (layered) this.answerMove(id, g && g.key, { words: got.why }); return got; }
+    return this.runMove(spec.panel, got.trigger, got.event, spec.lists[got.trigger], layered);
   },
 
-  /** A drop of a key of a type on a target panel ({type, key, at?}). */
-  async drop(id, d) {
+  /** A drop of a key of a type on a target panel ({type, key, at?}); `layered` as in move. */
+  async drop(id, d, layered) {
     const target = dragOf(findPanel(this.vm, id), this.vm);
     const got = dropEvent(target, d && d.type, d && d.key, d && d.at);
-    if (!got.ok) return got;
-    return this.runMove(target.panel, 'drop', got.event, target.lists.drop);
+    if (!got.ok) { if (layered) this.answerMove(id, d && d.key, { words: got.why }); return got; }
+    return this.runMove(target.panel, 'drop', got.event, target.lists.drop, layered);
+  },
+
+  /** @private tells the panel painter's drag layer how its gesture ended (no refusal: the item stays until the data is drawn) */
+  answerMove(panel, key, refusal) {
+    const h = this.painter && (this.painter.handle || this.painter);
+    if (h && typeof h.answerMove === 'function') h.answerMove(String(panel), String(key), refusal ? { refused: refusal.words || true } : {});
   },
 
   /** @private the pending move and its list */
-  async runMove(panel, trigger, event, list) {
-    if (!Array.isArray(list) || !list.length) return { ok: false, why: `the panel has no '${trigger}' list` };
+  async runMove(panel, trigger, event, list, layered) {
+    if (!Array.isArray(list) || !list.length) {
+      const why = `the panel has no '${trigger}' list`;
+      if (layered) this.answerMove(panel, event.key, { words: why });
+      return { ok: false, why };
+    }
+    // a second gesture on a travelling row is not answered: the layer keeps one state per row, and the first answer settles it
     if (trigger !== 'drop' && this.moves.busy(panel, event.key)) return { ok: false, why: 'a move of it is still travelling' };
-    if (trigger !== 'drop') { this.moves.start(panel, trigger, event); this.draw(); }
+    if (trigger !== 'drop') { this.moves.start(panel, trigger, event, layered); if (!layered) this.draw(); }
     let ran;
     try { ran = await this.runner.run(fillEvent(list, event), { panel, trigger, event: Object.assign({}, event) }); } catch (x) { ran = { ran: [{ result: { outcome: 'refused', words: String(x && x.message || x) } }] }; }
     const refusal = refusalOf(ran);
-    if (trigger !== 'drop') { this.moves.ran(panel, event.key, refusal); this.draw(); }
+    if (trigger !== 'drop') { this.moves.ran(panel, event.key, refusal); if (!layered) this.draw(); }
+    if (layered) this.answerMove(panel, event.key, refusal);
     return { ok: !refusal, ran, refused: refusal || undefined };
   },
 

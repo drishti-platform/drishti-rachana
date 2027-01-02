@@ -5,6 +5,9 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **Painter and Elements 5.3**: the Save bar, the progress element and the upload list are loaded from `drishti-inputs-runs`, the rows
+  editor from the part `rows` of `drishti-inputs-forms`, and a dragged move is answered to the panel painter (`answerMove`) and drawn once,
+  by its drag layer.
 - **Evaluation corpus for console screens** (`eval/console_screens/`): five hand-coded console screens as tasks with selector
   adaptors, so a generated application can be judged by the screen's own browser tests. Offline only; no run has been made.
 - **Language level 1.13, the specification** (`spec/1/LEVEL-1.13.md`, SPEC 2.21; text only, no compiler or painter change): complete

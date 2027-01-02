@@ -56,12 +56,20 @@ export class Progress extends Widget {
   cancelRefused(id) { this.refused.push(id); }
 }
 
-/** An elementLibrary hook over these stand-ins: drishti-inputs-more and drishti-inputs-forms (with a Form for the plain fields). */
+/**
+ * An elementLibrary hook over these stand-ins, laid out as Elements 5.3: drishti-inputs-runs, and drishti-inputs-forms (a Form for the
+ * plain fields) whose Rows is only in its part `rows`, loaded by the kernel's loadPart (the stand-in kernel is set here).
+ */
 export function fakeLibraries(o) {
   const loaded = [];
   class Form extends Widget { getValue() { return Object.assign({}, this.o.value); } setErrors(e) { this.errors = e; } }
-  const libs = { 'drishti-inputs-more': { UploadList, BulkBar, Progress }, 'drishti-inputs-forms': { Rows, Form } };
+  const libs = { 'drishti-inputs-runs': { UploadList, BulkBar, Progress }, 'drishti-inputs-forms': { Form } };
   const load = async (name) => { loaded.push(name); if (o && o.missing && o.missing.includes(name)) throw new Error('not loaded'); return libs[name] || null; };
   load.loaded = loaded;
+  globalThis.Drishti = globalThis.Drishti || {};
+  globalThis.Drishti.elements = globalThis.Drishti.elements || {};
+  globalThis.Drishti.elements.kernel = Object.assign({}, globalThis.Drishti.elements.kernel, {
+    loadPart: async (name, part) => { loaded.push(name + ':' + part); return name === 'drishti-inputs-forms' && part === 'rows' ? { Rows } : null; }
+  });
   return load;
 }

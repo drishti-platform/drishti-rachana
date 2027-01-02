@@ -215,14 +215,15 @@ export class Moves {
   /** Whether a row has a move travelling (a second move of it waits). */
   busy(panel, key) { const m = this.items.get(Moves.id(panel, key)); return !!m && m.state === 'pending'; }
 
-  /** A move started: drawn at its target from now on. */
-  start(panel, trigger, event) { this.items.set(Moves.id(panel, event.key), { panel: text(panel), key: text(event.key), trigger, event: Object.assign({}, event), state: 'pending' }); }
+  /** A move started: drawn at its target from now on, unless the panel painter's drag layer raised it and draws it itself (`layered`). */
+  start(panel, trigger, event, layered) { this.items.set(Moves.id(panel, event.key), { panel: text(panel), key: text(event.key), trigger, event: Object.assign({}, event), state: 'pending', layered: layered === true }); }
 
   /** The list ran: refused goes back with words; cancelled goes back quietly; otherwise it stays pending until the server's next bind. */
   ran(panel, key, refusal) {
     const id = Moves.id(panel, key), m = this.items.get(id);
     if (!m) return;
-    if (refusal && refusal.cancelled) { this.items.delete(id); return; }
+    // a layered move is over once the list ran: the painter's layer holds it at its target, or shows the refusal on the item
+    if (m.layered || (refusal && refusal.cancelled)) { this.items.delete(id); return; }
     if (refusal) { m.state = 'refused'; m.words = refusal.words; m.binds = 0; }
   }
 
@@ -247,7 +248,7 @@ export class Moves {
     const w = Object.assign({}, DRAG_WORDS, words || {});
     const out = JSON.parse(JSON.stringify(vm));
     const byPanel = new Map();
-    for (const m of this.items.values()) { const l = byPanel.get(m.panel) || []; l.push(m); byPanel.set(m.panel, l); }
+    for (const m of this.items.values()) { if (m.layered) continue; const l = byPanel.get(m.panel) || []; l.push(m); byPanel.set(m.panel, l); }
     for (const [id, list] of byPanel) {
       const p = findIn(out, id), spec = p ? dragOf(p, out) : null;
       if (!p) continue;

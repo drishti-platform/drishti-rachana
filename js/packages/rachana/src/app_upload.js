@@ -2,7 +2,7 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // A file field with an upload door (SPEC 2.21.4; ViewModel contract 1.13: FormField.upload {action, multiple} and the field's accept). The
-// file list is Drishti Elements' UploadList (drishti-inputs-more, Elements 5.3): it draws the zone, the cards, each file's progress, the
+// file list is Drishti Elements' UploadList (drishti-inputs-runs, Elements 5.3): it draws the zone, the cards, each file's progress, the
 // server's check words and Remove, and it holds no rule of the page. This file is the glue: each file the list raises `send` for goes to the
 // host (host.upload), which sends the bytes to the server's door for that contract; the server's typed reply goes back to the list
 // (setReply), or its refusal (setRefused). The field's value is the four facts of each accepted reply {handle, name, bytes, mediaType} (a
@@ -13,7 +13,7 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
 
 /** The Elements library that holds the file list. */
-export const UPLOAD_LIBRARY = 'drishti-inputs-more';
+export const UPLOAD_LIBRARY = 'drishti-inputs-runs';
 /** The most entries of an `accept` list (SPEC 2.21.4, the contract's 1..16). */
 export const ACCEPT_MAX = 16;
 /** The most files a contract lets one field hold (`max-files` 1..64): the painter's own ceiling whatever a view says. */
@@ -49,7 +49,7 @@ export function uploadValue(spec, replies) {
 
 /**
  * Mounts Elements' UploadList for one upload field and wires it to the host. Answers {list, value(), busy(), problems(), dispose()}.
- * @param {Object} lib the loaded drishti-inputs-more library (its UploadList)
+ * @param {Object} lib the loaded drishti-inputs-runs library (its UploadList)
  * @param {Element} at where the list is drawn
  * @param {Object} spec the field's facts (uploadOf)
  * @param {{upload: Function|null, panel: string, words?: Object}} o upload: the host's upload hook
