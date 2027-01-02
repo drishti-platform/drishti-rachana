@@ -186,7 +186,7 @@ public final class ProblemFixes {
                 if (q.find()) {
                     String old = q.group(1);
                     if (q.find() && mayName.test(q.group(1))) {
-                        replaceWord(out, source, p, from, to, old, q.group(1));
+                        replaceKey(out, source, p, to, old, q.group(1));           // the range is the value, the key before it
                     }
                 }
             }

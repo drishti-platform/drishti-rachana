@@ -87,6 +87,23 @@ class HostFixesTest {
     }
 
     @Test
+    void aWarningGetsItsCertainFixToo() throws Exception {
+        String source = """
+                rachana: 1.13
+                sutra: fix-demo
+                version: 1
+                title: { id: "'T'" }
+                data:
+                  one: { record: { n: 1 } }
+                panels:
+                  - { id: a, kind: grid, rows: $.one, columns: [{ label: N, bind: "@.n", lockPosition: true }] }
+                """;
+        List<SutraProblem> warnings = RACHANA.parser().parse(source, "a.sutra.yaml", "demo").advisories();
+        assertEquals(List.of("RCH-2049"), warnings.stream().map(SutraProblem::code).toList());
+        assertEquals(List.of("fixedPlace"), RACHANA.fixes(source, "a.sutra.yaml", "demo", warnings).stream().map(ProblemFixes.Fix::text).toList());
+    }
+
+    @Test
     void aFormatNewerThanTheSutrasLevelIsNotOffered() {
         String source = """
                 rachana: 1.6

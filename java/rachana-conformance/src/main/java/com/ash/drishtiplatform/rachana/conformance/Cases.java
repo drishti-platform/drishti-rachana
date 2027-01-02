@@ -594,8 +594,10 @@ public final class Cases {
             ps.addAll(e.problems());
         }
         // SPEC 6.1 "fix": asked for, so no recorded answer changes
-        var found = Boolean.TRUE.equals(c.get("fix")) && read != null && !ps.isEmpty()
-                ? fixes(c, read, file, ps) : List.<com.ash.drishtiplatform.rachana.ProblemFixes.Fix>of();
+        List<com.ash.drishtiplatform.rachana.SutraProblem> all = new ArrayList<>(ps);
+        all.addAll(warnings);                                              // warnings have certain fixes too
+        var found = Boolean.TRUE.equals(c.get("fix")) && read != null && !all.isEmpty()
+                ? fixes(c, read, file, all) : List.<com.ash.drishtiplatform.rachana.ProblemFixes.Fix>of();
         sb.append("{\"ok\":").append(ps.isEmpty()).append(",\"problems\":[");
         boolean f = true;
         for (int i = 0; i < ps.size() + warnings.size(); i++) {           // errors, then advisories (severity warning; ok stays true)
@@ -661,7 +663,9 @@ public final class Cases {
         try {
             // the parser of the case's own compile, formats of the Sutra's level included
             var sutra = (g == at(c).grammar() ? at(c).parser() : new com.ash.drishtiplatform.rachana.parse.SutraParser(g)).parse(text, file, "conformance");
-            return new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra);
+            var problems = new ArrayList<>(new com.ash.drishtiplatform.rachana.SutraExpressions(new ElCompiler(10_000, ElLimits.DEFAULTS, rachana.functions(), g.level())).check(sutra));
+            problems.addAll(sutra.advisories());
+            return problems;
         } catch (com.ash.drishtiplatform.rachana.SutraException e) {
             return e.problems();
         }
