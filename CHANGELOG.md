@@ -18,6 +18,7 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **Packages for JavaScript applications**: `tools/release/spa_packages.py` builds `drishti-rachana-<version>.tgz` and the browser zip that
   the guide [Rachana in a JavaScript SPA](docs/RACHANA_IN_SPA.md) names; a release writes them to attach.
 - **Warnings get their certain fixes too**: `Rachana.fixes` and the conformance runner looked at errors only.
+- **The fix of a renamed key applies** (`RCH-2049`): it looked for the old key inside the value and so was never given.
 - **Certain fixes on compile problems** (SPEC 6.1 `fix`): asked for (`check(..., fix=True)`, a case's `fix: true`), a problem carries the
   text edits that repair it, each applied and compiled again before it is given: misspelt kinds, keys, options, values, formats and
   functions, `=` for `==`, upper-case operators, a missing bracket, a span out of range, a repeated panel id and more. A fix is given only
