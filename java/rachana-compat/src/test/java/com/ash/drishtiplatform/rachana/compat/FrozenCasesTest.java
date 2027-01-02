@@ -16,7 +16,8 @@ import org.junit.jupiter.api.Test;
  * CG1, frozen cases. {@code conformance/1/FROZEN.sha384} lists the hash of every case file as of the last released language minor
  * ({@code tools/regime/freeze.py} writes it when a release creates a level). Its header says {@code # state: pre-release} (the
  * format is checked and every listed file must exist) or {@code # state: released <tag>} (every listed file must hash as listed: a
- * case is added, never edited, never removed). A file with a case of {@code since} above the released level is not listed.
+ * case is added, never edited, never removed). Every case file of a released level is listed; under a released tag, a file with a
+ * case of {@code since} above that tag's level is not yet due (before a release state, every file is due).
  */
 class FrozenCasesTest {
     static final Pattern LINE = Pattern.compile("([0-9a-f]{96})  (\\S+)");
@@ -83,20 +84,39 @@ class FrozenCasesTest {
         }
     }
 
-    @Test
-    void everyCaseFileOfTheSuiteIsListedAtRelease() throws Exception {
-        Frozen f = read(Files.readAllLines(cases().resolve("FROZEN.sha384")));
-        if (f.state().equals("pre-release")) return;
-        List<String> unlisted = new ArrayList<>();
-        try (Stream<Path> s = Files.walk(cases())) {
-            for (Path p : s.filter(x -> x.toString().endsWith(".yaml")).toList()) {
-                String rel = cases().relativize(p).toString().replace('\\', '/');
-                if (!rel.contains("/") || rel.startsWith("schema/")) continue;
-                String head = String.join("\n", Files.readAllLines(p).stream().limit(8).toList());
-                if (head.contains("since: \"1.0\"") && !f.hashes().containsKey(rel)) unlisted.add(rel);
+    private static final Pattern SINCE = Pattern.compile("\\bsince: *[\"']?1\\.(\\d+)");
+
+    /** The case files that should be listed and are not: all of them, less those above a released tag's language level. */
+    static List<String> unlisted(Frozen f, Path root) throws Exception {
+        Matcher tag = Pattern.compile("released v1\\.(\\d+)\\..*").matcher(f.state());
+        int released = tag.matches() ? Integer.parseInt(tag.group(1)) : Integer.MAX_VALUE;
+        List<String> missing = new ArrayList<>();
+        try (Stream<Path> s = Files.walk(root)) {
+            for (Path p : s.filter(x -> x.toString().endsWith(".yaml")).sorted().toList()) {
+                String rel = root.relativize(p).toString().replace('\\', '/');
+                if (rel.startsWith("schema/") || f.hashes().containsKey(rel)) continue;
+                if (SINCE.matcher(Files.readString(p)).results().noneMatch(m -> Integer.parseInt(m.group(1)) > released)) missing.add(rel);
             }
         }
-        // a file added after the release at level 1.0 is allowed: an addition. The list below is informational for the release tool.
-        assertNotNull(unlisted);
+        return missing;
+    }
+
+    @Test
+    void everyCaseFileOfAReleasedLevelIsListed() throws Exception {
+        List<String> missing = unlisted(read(Files.readAllLines(cases().resolve("FROZEN.sha384"))), cases());
+        assertTrue(missing.isEmpty(), () -> missing.size() + " case files are not in FROZEN.sha384 (tools/regime/freeze.py writes it): " + missing);
+    }
+
+    @Test
+    void theListingCheckSeesAMissingFileAndWaitsForALaterLevel() throws Exception {
+        Path d = Files.createTempDirectory("rachana-unlisted-");
+        try {
+            Files.writeString(d.resolve("old.yaml"), "- since: \"1.2\"\n");
+            Files.writeString(d.resolve("new.yaml"), "- since: \"1.2\"\n- since: \"1.14\"\n");
+            assertEquals(List.of("old.yaml"), unlisted(new Frozen("released v1.13.0", new TreeMap<>()), d));
+            assertEquals(List.of("new.yaml", "old.yaml"), unlisted(new Frozen("pre-release", new TreeMap<>()), d));
+        } finally {
+            ReferenceBridgeRuntime.deleteTree(d);
+        }
     }
 }
