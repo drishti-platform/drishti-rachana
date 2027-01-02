@@ -9,6 +9,9 @@ Entries are written per release; the regime's unreleased work is listed after th
 - **Painter and Elements 5.3**: the Save bar, the progress element and the upload list are loaded from `drishti-inputs-runs`, the rows
   editor from the part `rows` of `drishti-inputs-forms`, and a dragged move is answered to the panel painter (`answerMove`) and drawn once,
   by its drag layer.
+- **The page painter draws level 1.13.** Application pages show job progress, forms with upload and rows fields, notices, bulk edit and
+  bulk selections, links to other applications, and drag, reorder and move-to (also by keyboard). A table or ladder moves rows by the
+  key written on each row, and refuses in words a selection of rows when an action needs fields it cannot read.
 - **Evaluation corpus for console screens** (`eval/console_screens/`): five hand-coded console screens as tasks with selector
   adaptors, so a generated application can be judged by the screen's own browser tests. Offline only; no run has been made.
 - **Language level 1.13, the specification** (`spec/1/LEVEL-1.13.md`, SPEC 2.21; text only, no compiler or painter change): complete
