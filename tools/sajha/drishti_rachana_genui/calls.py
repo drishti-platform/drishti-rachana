@@ -81,16 +81,19 @@ def failure(exc: BaseException) -> str:
 
 
 def line(tool: str, started: float, ms: int, result: str, bytes_in: int, bytes_out: int, request: str) -> Dict[str, Any]:
+    """One call-log entry: names, times and sizes, never argument values."""
     return {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(started)), "tool": tool if TOOL.match(tool or "") else "unnamed",
             "ms": int(ms), "outcome": result, "bytes_in": int(bytes_in), "bytes_out": int(bytes_out), "request": request}
 
 
 def folder() -> Optional[Path]:
+    """The call-log folder, or None when the log is off."""
     f = (settings().call_log_folder or "").strip()
     return Path(f) if f else None
 
 
 def write(entry: Dict[str, Any]) -> None:
+    """Appends an entry to the call log, when it is on."""
     where = folder()
     if where is None:
         return

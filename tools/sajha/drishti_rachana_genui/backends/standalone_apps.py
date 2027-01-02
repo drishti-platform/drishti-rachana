@@ -19,17 +19,21 @@ def _layers_refusal(layer: str) -> Dict[str, Any]:
 
 
 class StandaloneApps:
+    """The application and language-card tools of the standalone backend."""
     def usable(self):
+        """The layers the person may write, and no error: the standalone card is always there."""
         return card.usable_layers(), None
 
     # ---- discover ----------------------------------------------------------------------------------------------------
     def language(self, a):
+        """get_language: the levels and layers this person may use."""
         s = settings()
         out = card.card(card.usable_layers(), card.offered_kinds(), card.ai_on(), {"pages": s.max_app_pages, "panels_per_page": s.max_panels})
         audit.event("language", layers=out["layers"])
         return out
 
     def elements(self, a):
+        """search_elements: offered Elements kinds found by words."""
         if "elements" not in card.usable_layers():
             return {"results": [], "count": 0, **_layers_refusal("elements")}
         hits = elements.search(a.get("query", ""), a.get("limit") or 10, a.get("library", ""))
@@ -37,6 +41,7 @@ class StandaloneApps:
         return {"results": hits, "count": len(hits), "hint": "get_element gives a kind's typed props, events, binds and its option schema"}
 
     def element(self, a):
+        """get_element: one offered Elements kind in full."""
         if "elements" not in card.usable_layers():
             return {"found": False, "kind": a.get("kind", ""), **_layers_refusal("elements")}
         out = elements.get(str(a.get("kind", "")))
@@ -44,6 +49,7 @@ class StandaloneApps:
         return out
 
     def actions(self, a):
+        """describe_actions: the action contracts offered to this person."""
         found = [tooling.action_shape(x) for x in actions.describe(card.permissions(), a.get("name", ""))]
         audit.event("actions", count=len(found))
         if a.get("name") and not found:
@@ -51,6 +57,7 @@ class StandaloneApps:
         return {"actions": found, "count": len(found)}
 
     def app_info(self, a):
+        """describe_app: the host's routes and navigation and the applications visible."""
         who = audit.caller()
         listed = appstore.STORE.list(who, card.permissions())
         items = [{"app": n, "approved": next((v["version"] for v in vs if v["state"] == appstore.APPROVED), None),
@@ -67,6 +74,7 @@ class StandaloneApps:
         return out
 
     def examples(self, a):
+        """search_examples: golden applications within the person's layers."""
         layers = card.usable_layers()
         if a.get("name"):
             got = examples.get(str(a["name"]), layers)
@@ -77,11 +85,13 @@ class StandaloneApps:
 
     # ---- validate, preview, inspect, diff, propose -------------------------------------------------------------------
     def check_app(self, a):
+        """check_app: an application folder checked as the host checks it."""
         out = appstore.check(dict(a.get("files") or {}), a.get("provenance"))
         audit.event("check-app", ok=out["ok"], version=out.get("version", ""), codes=sorted({p["code"] for p in out["problems"]}))
         return tooling.app_summary(out)
 
     def preview(self, a):
+        """preview_app: a folder that passes becomes an ephemeral application; refused with AI off."""
         if not card.ai_on():
             return {"previewed": False, "error": card.ai_refusal()}
         files = dict(a.get("files") or {})
@@ -101,6 +111,7 @@ class StandaloneApps:
         return out
 
     def inspect(self, a):
+        """inspect_app: the structure of a stored version or a passed folder."""
         if a.get("files"):
             folder, problems = apps.read(dict(a["files"]), appstore.limits())
             if folder is None:
@@ -117,6 +128,7 @@ class StandaloneApps:
         return {"ok": True, "version": v["version"], "state": v["state"], **apps.inspect(folder, problems)}
 
     def diff(self, a):
+        """diff_app: two versions compared, capability first."""
         who, name = audit.caller(), str(a.get("app", ""))
         after = self._visible(who, name, a.get("to"))
         if after is None:
@@ -131,6 +143,7 @@ class StandaloneApps:
         return out
 
     def propose(self, a):
+        """propose_app: stores the folder as a draft and prepares its proposal."""
         if not card.ai_on():
             return {"stored": False, "proposed": False, "error": card.ai_refusal()}
         files = dict(a.get("files") or {})
@@ -178,6 +191,7 @@ class StandaloneApps:
         return lambda action, values: actions.dry_run(action, values, perms)
 
     def drive(self, a):
+        """drive_app: a dry run of a version under the person's rules."""
         got, err = self._material(a)
         if err:
             return err
@@ -192,6 +206,7 @@ class StandaloneApps:
         return tooling.session_answer(v["app"], v["version"], v["state"], r, data, not_offered)
 
     def test(self, a):
+        """test_app: runs a version's scenario files."""
         got, err = self._material(a)
         if err:
             return err
@@ -201,6 +216,7 @@ class StandaloneApps:
         return tooling.test_answer(v["app"], v["version"], results, data, not_offered)
 
     def promote(self, a):
+        """request_promotion: always refused (RGK-218), since the standalone backend has no modules."""
         return {"requested": False, "error": tooling.error("RGK-218", "promotion into a pack or module needs a Drishti server (backend drishti): "
                                                          "the standalone backend has no modules")}
 

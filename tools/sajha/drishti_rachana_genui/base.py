@@ -79,6 +79,7 @@ def report_progress(progress: float, total: Optional[float] = None, message: str
 
 @lru_cache(maxsize=1)
 def doc_defs() -> dict:
+    """The shared definitions of the tool documentation schema."""
     return json.loads(DOC_SCHEMA.read_text(encoding="utf-8"))["$defs"]
 
 
@@ -94,6 +95,7 @@ def _inline(schema: dict) -> dict:
 
 @lru_cache(maxsize=None)
 def definition(tool: str) -> dict:
+    """A tool's definition from schemas/<tool>.json, with its references resolved."""
     d = json.loads((SCHEMAS / f"{tool}.json").read_text(encoding="utf-8"))
     for k in ("inputSchema", "outputSchema"):
         if k in d:
@@ -113,14 +115,18 @@ class KitTool(_Base):
         super().__init__(merged)
 
     def get_input_schema(self) -> Dict:
+        """The JSON schema of the arguments."""
         return self._input_schema
 
     def get_output_schema(self) -> Dict:
+        """The JSON schema of the answer."""
         return self._output_schema
 
     def execute(self, arguments: Dict[str, Any]) -> Any:
+        """Runs the tool and writes the call log when it is on."""
         from . import calls                             # the tool-call log (off as shipped): names, times, codes, sizes; never a value
         return calls.logged(self.TOOL, dict(arguments or {}), self.run)
 
     def run(self, arguments: Dict[str, Any]) -> Dict[str, Any]:  # pragma: no cover - each tool's own
+        """The tool's own work; each tool implements it."""
         raise NotImplementedError

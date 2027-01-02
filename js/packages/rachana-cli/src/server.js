@@ -19,6 +19,7 @@ export function serverCommand(flags, env = process.env) {
   return [env.RACHANA_JAVA ?? "java", args];
 }
 
+/** The "serve" command, run by the Java server jar; returns the exit status (2 when none is configured). */
 export async function serve(flags, io) {
   const cmd = serverCommand(flags);
   if (!cmd) {

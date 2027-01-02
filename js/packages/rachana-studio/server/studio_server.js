@@ -28,6 +28,7 @@ import { bundleFiles, projectLibraries } from "./library_files.js";
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = join(HERE, "..", "src");
 const YAML_JS = join(HERE, "..", "..", "..", "vendor", "js-yaml", "4.1.0", "js-yaml.min.js");
+/** The request header the studio page must send for the server to accept a write. */
 export const STUDIO_HEADER = "x-rachana-studio";
 const MAX_BODY = 2 * 1024 * 1024;
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json" };

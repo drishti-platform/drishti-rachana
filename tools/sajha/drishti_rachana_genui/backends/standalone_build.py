@@ -34,8 +34,10 @@ def _toolchain() -> str:
 
 
 class StandaloneBuild:
+    """The guided-build tools of the standalone backend: brief, plan, work orders, score."""
     # ---- put_brief ---------------------------------------------------------------------------------------------------
     def put_brief(self, a):
+        """put_brief: stores an application's brief as a draft."""
         if not card.ai_on():
             return {"stored": False, "error": card.ai_refusal()}
         who, folder = audit.caller(), str(a.get("folder", ""))
@@ -70,6 +72,7 @@ class StandaloneBuild:
 
     # ---- plan_app ----------------------------------------------------------------------------------------------------
     def plan_app(self, a):
+        """plan_app: checks and freezes the plan of an application."""
         if not card.ai_on():
             return {"frozen": False, "status": "refused", "error": card.ai_refusal()}
         who, folder = audit.caller(), str(a.get("folder", ""))
@@ -148,6 +151,7 @@ class StandaloneBuild:
 
     # ---- get_work_order ----------------------------------------------------------------------------------------------
     def work_order(self, a):
+        """get_work_order: one page's slice of the frozen plan."""
         who, folder, page = audit.caller(), str(a.get("folder", "")), str(a.get("page", ""))
         role = str(a.get("role") or "page")
         b = build.STORE.get(who, folder)
@@ -186,6 +190,7 @@ class StandaloneBuild:
 
     # ---- score_run ---------------------------------------------------------------------------------------------------
     def score_run(self, a):
+        """score_run: the run's row of kalpana-runs.tsv."""
         who, folder = audit.caller(), str(a.get("folder", ""))
         b = build.STORE.get(who, folder)
         if b is None:

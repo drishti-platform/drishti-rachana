@@ -14,7 +14,9 @@ export async function languageLevels(profiles = "core") {
 }
 /** The answer to --level, which no command takes: a Sutra declares its own level (SPEC 2.1). */
 export const LEVEL_FLAG = "--level is gone: a Sutra declares its language level in its rachana: key (rachana: 1 is 1.2)";
+/** The file name ending of a Sutra. */
 export const SUFFIX = ".sutra.yaml";
+/** The file name ending of a live table declaration. */
 export const LIVE_SUFFIX = ".live.yaml";
 /** The profile keys of a live table's declaration that the Drishti profile reads (LIVE_TABLES 2); none in core. */
 export const DRISHTI_LIVE_KEYS = ["kind", "query", "links", "edit.roles", "edit.save", "edit.fields.editable-by"];
@@ -72,6 +74,7 @@ export function libraryFiles(root, flags, onProblem = () => {}) {
   return { files: bundleFiles(libraries), problems };
 }
 
+/** Lint results as a SARIF 2.1.0 log. */
 export function sarif(results) {
   return {
     version: "2.1.0", $schema: "https://json.schemastore.org/sarif-2.1.0.json",
@@ -84,6 +87,7 @@ export function sarif(results) {
   };
 }
 
+/** The "lint" command: compiles and lints the Sutras under the paths; returns the exit status (1 for problems). */
 export async function lint(paths, flags, io) {
   const fmt = flags.format ?? "text";
   if (!["text", "json", "sarif"].includes(fmt)) throw new UsageError("--format is text, json or sarif");

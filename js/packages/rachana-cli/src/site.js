@@ -11,6 +11,7 @@ import { distDir } from "./bundle.js";
 export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const HERE = dirname(fileURLToPath(import.meta.url));
+/** The vendored version of Drishti Elements that a built site loads. */
 export const ELEMENTS_VERSION = "5.3.0";
 const ELEMENTS_URL = `vendor/drishti-elements/${ELEMENTS_VERSION}`;
 
@@ -34,6 +35,7 @@ export function elementsStubs() {
   const js = readFileSync(join(HERE, "..", "..", "..", "vendor", "drishti-elements", ELEMENTS_VERSION, "drishti-elements.js"), "utf8");
   return [...new Set(js.match(/"(?:css|elements)\/[\w./-]+\.css"/g) ?? [])].map((q) => `${ELEMENTS_URL}/${q.slice(1, -1)}`);
 }
+/** Stands in for a style sheet whose rules come with the Elements pack. */
 export const STUB_CSS = "/* the rules of this sheet are in the pack's drishti-elements.css */\n";
 
 /** Row counts of the data files of a folder (csv, json, jsonl), for the manifest and the protocol index. */
@@ -61,6 +63,7 @@ ${data.startsWith("/") ? `<script type=module>import { installStaticHost } from 
 `;
 }
 
+/** A Sutra file's name without its suffix. */
 export const nameOf = (file) => basename(file).replace(/\.sutra\.yaml$/, "");
 
 /** The library files a Sutra's text needs, from the whole `files` map (`rachana_libs/<library>/<path>`): every file of each library the

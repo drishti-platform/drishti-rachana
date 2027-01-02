@@ -13,6 +13,7 @@ NEXT_PROPOSE = ("a person proposes this draft in the host's application screen (
 
 
 def error(code: str, message: str, hint: str = "") -> Dict[str, Any]:
+    """An error in the shape every tool answers, with the code's hint."""
     return {"code": code, "message": message, "fix": {"hint": hint or card.CODES.get(code, "")}}
 
 
@@ -103,10 +104,12 @@ def proposal(stored: Dict[str, Any], diff: Optional[Dict[str, Any]], tests: Opti
 
 
 def session_answer(app: str, version: str, source: str, run: Dict[str, Any], data: Dict[str, dict], not_offered: List[str]) -> Dict[str, Any]:
+    """What drive_app answers for one run."""
     return {"app": app, "version": version, "source": source, "driven": True, "dry_run": True, **run, **drive.tables_answer(data, not_offered)}
 
 
 def test_answer(app: str, version: str, results: List[Dict[str, Any]], data: Dict[str, dict], not_offered: List[str]) -> Dict[str, Any]:
+    """What test_app answers: each scenario and the counts."""
     passed = sum(1 for r in results if r.get("ok"))
     return {"app": app, "version": version, "dry_run": True, "scenarios": results, "count": len(results), "passed": passed,
             "failed": len(results) - passed, "ok": bool(results) and passed == len(results),
@@ -115,6 +118,7 @@ def test_answer(app: str, version: str, results: List[Dict[str, Any]], data: Dic
 
 
 def run_scenarios(folder: apps.Folder, data: Dict[str, dict], dry_run: drive.DryRun, permissions: List[str], only: str = "") -> List[Dict[str, Any]]:
+    """Runs every scenario file of a folder and returns their results."""
     results = []
     for path in sorted(p for p in folder.files if p.startswith("tests/")):
         sc = apps.read_scenario(path, folder.files[path])

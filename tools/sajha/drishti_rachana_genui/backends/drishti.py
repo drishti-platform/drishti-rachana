@@ -77,6 +77,7 @@ def _err(code: str, message: str) -> Dict[str, Any]:
 
 
 class DrishtiBackend(DrishtiApps):
+    """Answers the tools from a Drishti server over HTTP, as the calling person."""
     name = "drishti"
 
     # --- the one HTTP call: (status, body) or (0, error answer)
@@ -195,6 +196,7 @@ class DrishtiBackend(DrishtiApps):
         return checker.check_code(a["script"], a["declaration"])
 
     def describe_table(self, a):
+        """The columns of one table, from the server's description of it."""
         out = self.describe({"table": a["table"]})
         entry = next((t for t in out.get("tables", []) if t.get("name") == a["table"]), None)
         if entry is None:
@@ -202,6 +204,7 @@ class DrishtiBackend(DrishtiApps):
         return {**entry, "found": True}
 
     def update(self, a):
+        """update_dashboard: takes a whole new Sutra only; editing operations are refused."""
         if a.get("operations"):
             return {"updated": False, "error": {"code": "RGK-177", "message": "editing operations are not taken for a Drishti board: "
                                                 "send a whole new Sutra"}}

@@ -47,6 +47,7 @@ def _load() -> Dict[str, dict]:
 
 
 def reset() -> None:
+    """Forgets the loaded examples."""
     with _lock:
         _cache.clear()
 
@@ -59,6 +60,7 @@ def _summary(name: str, e: dict) -> dict:
 
 
 def search(query: str, layers: List[str], limit: int = 5, family: str = "") -> List[dict]:
+    """Golden applications found by words and family, within the layers."""
     words = [w for w in str(query or "").lower().split() if w]
     hits = []
     for name, e in _load().items():
@@ -74,6 +76,7 @@ def search(query: str, layers: List[str], limit: int = 5, family: str = "") -> L
 
 
 def get(name: str, layers: List[str]) -> Optional[dict]:
+    """One golden application with its files, or None when the layers do not cover it."""
     e = _load().get(name)
     if e is None or set(e["capability"]["layers"]) - set(layers):
         return None

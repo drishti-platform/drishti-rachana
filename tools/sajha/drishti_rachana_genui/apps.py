@@ -92,6 +92,7 @@ def load_yaml(text: str) -> Any:
 
 @dataclass
 class Limits:
+    """The most pages, panels, files and bytes an application folder may have."""
     pages: int = 12
     panels: int = 60
     files: int = 64
@@ -100,6 +101,7 @@ class Limits:
 
 @dataclass
 class Folder:
+    """An application folder as read: its files, page roots and the capability they ask for."""
     files: Dict[str, str]
     roots: Dict[str, Any]
     capability: Dict[str, Any]
@@ -110,21 +112,25 @@ def _problem(code: str, message: str, file: str = "", path: str = "") -> Dict[st
 
 
 def level(text: str) -> Optional[str]:
+    """The language level a document declares, or None."""
     m = LEVEL.search(text or "")
     return None if not m else m.group(1) + ("" if m.group(2) is None else "." + m.group(2))
 
 
 def at_least(lv: str, major: int, minor: int) -> bool:
+    """Whether a level is at or above major.minor."""
     p = lv.split(".")
     a, b = int(p[0]), int(p[1]) if len(p) > 1 else 0
     return a > major or (a == major and b >= minor)
 
 
 def plain_text(s: str) -> bool:
+    """Whether a text has no control characters other than tab and line ends."""
     return not any((ord(c) < 0x20 and c not in "\t\n\r") or ord(c) == 0x7F for c in s)
 
 
 def strs(o: Any) -> List[str]:
+    """A value as a list of strings: a list, one non-blank string, or empty."""
     if isinstance(o, list):
         return [str(x) for x in o]
     if isinstance(o, str) and o.strip():
@@ -345,6 +351,7 @@ def _no_rows(node: Any, file: str, path: str, out: List[dict]) -> None:
 # ---- lock, hash, diff -------------------------------------------------------------------------------------------------------
 
 def sha256(s: str) -> str:
+    """The hex SHA-256 of a text's UTF-8 bytes."""
     return hashlib.sha256(s.encode("utf-8")).hexdigest()
 
 

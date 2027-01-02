@@ -11,6 +11,7 @@
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
 
+/** The words of the edit notices; a host may pass its own. {n} and {keys} are filled in. */
 export const EDIT_WORDS = Object.freeze({ editPending: '{n} change(s) sent, waiting for the answer: {keys}', editApproval: '{n} change(s) waiting for approval: {keys}',
   editRefused: 'A change was refused: {keys}' });
 const say = (w, k, vars) => text(w[k] || EDIT_WORDS[k]).replace(/\{(\w+)\}/g, (m, n) => (vars[n] !== undefined ? String(vars[n]) : m));

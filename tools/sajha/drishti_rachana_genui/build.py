@@ -85,14 +85,17 @@ ROW_WORDS = ("rows", "record", "records", "sample-row", "sample_rows", "sample",
 
 
 def problem(code: str, message: str, path: str = "", file: str = "") -> Dict[str, Any]:
+    """An error problem in the shape the compiler reports."""
     return {"code": code, "severity": "error", "message": message, "file": file, "path": path, "fix": {"hint": CODES.get(code, "")}}
 
 
 def canonical(o: Any) -> str:
+    """A value as JSON with sorted keys and no spaces, for digests."""
     return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
 def digest(o: Any) -> str:
+    """The sha256: digest of a value's canonical JSON."""
     return "sha256:" + hashlib.sha256(canonical(o).encode("utf-8")).hexdigest()
 
 
@@ -210,6 +213,7 @@ def read_brief(sent: Any, folder: str) -> Tuple[Optional[dict], List[dict]]:
 
 
 def brief_contracts(brief: dict) -> Tuple[List[str], List[str]]:
+    """The tables and actions a brief names."""
     return sorted({d["use"] for d in brief.get("data") or []}), sorted(set(brief.get("actions") or []))
 
 
@@ -222,6 +226,7 @@ def archetypes(catalogue_names: Optional[List[str]] = None) -> List[str]:
 
 
 def app_document(text: str) -> Tuple[Optional[dict], List[dict]]:
+    """The application document parsed, or the problems that refuse it."""
     if not isinstance(text, str) or not text.strip():
         return None, [problem("RGK-264", "plan_app needs the application document (app: its text)", "", "app")]
     try:
@@ -389,6 +394,7 @@ def work_order(b: "Build", page: str, role: str, round_no: int, tables: Dict[str
 
 @dataclass
 class Build:
+    """One application being built by one person: brief, plan, rounds spent and approval."""
     owner: str
     folder: str
     brief: dict
@@ -408,18 +414,22 @@ class Build:
 
     @property
     def reference(self) -> bool:
+        """Whether the brief is a reference build, which is never shipped."""
         return self.brief.get("reference") is not None
 
     @property
     def shippable(self) -> bool:
+        """Whether it may ship: not a reference build, and approved."""
         return not self.reference and self.approved_by is not None
 
     def left(self, page: str) -> Dict[str, int]:
+        """The rounds and calls still in the budget for a page."""
         r = self.rounds.get(page) or {}
         return {"page_rounds": BUDGETS["page_rounds"] - r.get("page", 0), "repair_rounds": BUDGETS["repair_rounds"] - r.get("repair", 0),
                 "escalations": BUDGETS["escalations"] - r.get("escalate", 0), "calls": BUDGETS["calls"] - self.calls}
 
     def void_plan(self) -> Optional[Dict[str, Any]]:
+        """What a changed brief discards (the frozen plan and its work orders), or None when nothing was frozen."""
         if self.plan_digest is None:
             return None
         gone = {"plan": self.plan_digest, "work_orders": sum(sum(r.values()) for r in self.rounds.values())}
@@ -429,11 +439,13 @@ class Build:
 
 
 class BuildStore:
+    """The builds of this process, by owner and folder."""
     def __init__(self):
         self._lock = threading.Lock()
         self._folders: Dict[Tuple[str, str], Build] = {}
 
     def get(self, owner: str, folder: str) -> Optional[Build]:
+        """The owner's build of a folder, or None."""
         with self._lock:
             return self._folders.get((owner, folder))
 
@@ -480,6 +492,7 @@ class BuildStore:
         return b
 
     def freeze(self, b: Build, plan: dict, app_text: str) -> Tuple[str, Optional[Dict[str, Any]]]:
+        """Freezes a plan and returns its digest and what it voided."""
         with self._lock:
             voids = b.void_plan()
             b.plan, b.app_text, b.frozen_at = plan, app_text, time.time()
@@ -512,12 +525,14 @@ class BuildStore:
             return r[role], None
 
     def plan_round(self, b: Build, failed: bool) -> None:
+        """Counts the planner's call, and a failed round."""
         with self._lock:
             b.calls += 1                                   # the planner's call
             if failed:
                 b.plan_rounds += 1
 
     def refused(self, b: Optional[Build]) -> None:
+        """Counts a refused call."""
         if b is not None:
             with self._lock:
                 b.refusals += 1
@@ -530,6 +545,7 @@ class BuildStore:
             return b is not None and b.reference
 
     def clear(self) -> None:
+        """Forgets every build."""
         with self._lock:
             self._folders.clear()
 
@@ -554,4 +570,5 @@ def score_row(b: Build, run: str, toolchain: str) -> Dict[str, Any]:
 
 
 def tsv(row: Dict[str, Any]) -> str:
+    """A run row as one tab-separated line, tabs and line ends removed from values."""
     return "\t".join(str(row.get(c, "")).replace("\t", " ").replace("\n", " ").replace("\r", " ") for c in COLUMNS)

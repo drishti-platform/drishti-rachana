@@ -434,6 +434,7 @@ function errorWords(viewModel) {
 
 /** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
 const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
+/** Matches the document path of a panel item. */
 const PANEL_PATH_RE = PANEL_PATH;
 
 /** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
@@ -484,6 +485,7 @@ function panelFacts(parse, path) {
 
 const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
 
+/** Holds a Sutra as text and document together and applies edits that keep the author's formatting, with undo. */
 class SutraWriter {
   /** @param {{yaml: Object, yamlRanges: function, pathAtLine: function, CommandStack: function}} deps  @param {string} [text] */
   constructor(deps, text = "") {
@@ -828,6 +830,7 @@ function testFindings(answer) {
 
 /** The wells of SPEC 2.14.3: the field wells and the measure wells. */
 const FIELD_WELLS = ["axis", "legend", "split", "rows", "columns", "details", "location", "latitude", "longitude", "key"];
+/** The wells of a panel that hold measures. */
 const MEASURE_WELLS = ["values", "secondary", "target", "x", "y", "size", "colour"];
 /** The filter operators of SPEC 2.14.4. */
 const FILTER_OPS = ["eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between", "contains", "starts-with", "has", "any-of", "all-of", "is-null", "not-null", "top"];
@@ -835,9 +838,11 @@ const FILTER_OPS = ["eq", "ne", "in", "not-in", "lt", "le", "gt", "ge", "between
 const CONTROL_KINDS = ["dropdown", "multi-select", "cascading", "toggle", "segmented", "date", "date-range", "number-range", "slider", "top-n", "search", "text", "relative-date"];
 /** The keys a page of the analytic profile takes (SPEC 2.14.2, 2.15.1). */
 const TIER_KEYS = ["order", "hide", "span", "wide"];
+/** The keys a page may hold, in the order the writer keeps them. */
 const PAGE_KEYS = ["id", "title", "filters", "args", "tooltip", "drill-target", "layout", "interactions", "interact", "phone", "tablet", "panels"];
 /** The words of `interact` (2.15.1, 2.15.2) and of `selection` (2.14). */
 const INTERACT_WORDS = ["filter", "highlight", "none"];
+/** The values of selection (SPEC 2.14). */
 const SELECTION_WORDS = ["single", "crossfilter"];
 const LAYOUT_WORDS = ["grid", "board", "statement"];
 const BRUSH_WORDS = ["pick", "x"];
@@ -846,6 +851,7 @@ const GROUP_NAME = /^[a-z][a-z0-9-]*$/;
 const CONTROL_ID = /^[A-Za-z][A-Za-z0-9_]{0,31}$/;
 const MEASURE_NAME = /^[A-Za-z][A-Za-z0-9 _.-]{0,63}$/;
 
+/** Whether a value is a mapping: an object that is not null and not a list. */
 const isMap = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const names = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : isMap(v) ? [] : [String(v)]);

@@ -46,6 +46,7 @@ export class WorkerLink {
   terminate() { this.fail('terminated'); this.port.stop(); }
 }
 
+/** A Screen that runs in a Web Worker, driven over a message link. */
 export class RemoteScreen {
   constructor(link, sid, tables) {
     this.link = link; this.sid = sid; this.tables = tables; this.plan = null; this.historical = false;

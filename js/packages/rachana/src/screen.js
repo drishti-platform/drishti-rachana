@@ -8,6 +8,7 @@ import { patchOf } from './rdp.js';
 
 /** Loads the runtime bundle (an ES module built by tools/js/build_js.py) and initialises it once per bundle address. */
 const loaded = new Map();
+/** Loads and initialises the runtime bundle at a URL, once per URL; a promise of the module. */
 export function loadRuntime(bundleUrl, formatsTexts, profiles) {
   const key = bundleUrl;
   if (!loaded.has(key)) {
@@ -33,6 +34,7 @@ function call(rt, op, req) {
   return r;
 }
 
+/** One Sutra compiled against its data and kept current: the view model to paint, and what changed. */
 export class Screen {
   /**
    * @param {Object} rt the initialised runtime bundle

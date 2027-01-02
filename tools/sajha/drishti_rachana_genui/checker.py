@@ -59,14 +59,17 @@ _elock = threading.Lock()
 
 
 def sutra_hash(text: str) -> str:
+    """The hex SHA-256 of a Sutra's text."""
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def token_for(text: str) -> str:
+    """The check token of a text: an HMAC with the deployment secret, proving this exact text passed."""
     return hmac.new(settings().secret.encode(), sutra_hash(text).encode(), hashlib.sha256).hexdigest()
 
 
 def token_ok(text: str, token: str) -> bool:
+    """Whether a check token belongs to this text, compared in constant time."""
     return bool(token) and hmac.compare_digest(token_for(text), token)
 
 
@@ -304,6 +307,7 @@ def set_layer_context(fn: Optional[Any]) -> None:
 
 
 def layer_context() -> dict:
+    """The layers, offered kinds and code facts a check runs under."""
     if _layer_context is not None:
         return _layer_context()
     from . import card, elements
@@ -481,6 +485,7 @@ def outer_level(src: str) -> str:
 
 
 def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = None, count: bool = True) -> dict:
+    """Compiles and checks a Sutra with the kit's safety rules; answers problems and, when it passes, the token."""
     from . import catalogue as catalogue_mod
     s = settings()
     cat = cat or catalogue_mod.load(s.libraries)
@@ -536,6 +541,7 @@ def check(text: str, tables: Optional[dict] = None, cat: Optional[Catalogue] = N
 
 
 def summary(r: dict) -> str:
+    """A check's result in one sentence."""
     if r["ok"]:
         warn = [p for p in r["problems"] if p.get("severity") == "warning"]
         return (f"OK: {len(r['plan']['fragments'])} fragments over tables {', '.join(sorted(set(r['plan']['tables']))) or 'none'}"
@@ -549,6 +555,7 @@ def summary(r: dict) -> str:
 
 
 def reset_attempts() -> None:
+    """Forgets the counts of repeated checks."""
     with _alock:
         _attempts.clear()
 

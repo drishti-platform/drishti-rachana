@@ -36,11 +36,13 @@ def register_action(name: str, words: str, mode: str, inputs: Dict[str, Dict[str
 
 
 def unregister_action(name: str) -> None:
+    """Removes a registered action contract."""
     with _lock:
         _actions.pop(name, None)
 
 
 def clear() -> None:
+    """Removes every registered action contract."""
     with _lock:
         _actions.clear()
 

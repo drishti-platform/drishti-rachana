@@ -27,6 +27,7 @@ export function protocolCommand(flags, env = process.env) {
   return [env.PYTHON ?? "python3", args];
 }
 
+/** The "conformance protocol" command: checks a Data Protocol host; returns the exit status (2 for usage). */
 export async function conformance(pos, flags, io) {
   if (pos[0] !== "protocol") {
     io.err("rachana conformance: the command here is 'protocol' (--base <url>, or --reference, --python, --live for the reference hosts); the runtime cases run with the build (java) or python -m drishti_rachana conformance run");

@@ -98,9 +98,11 @@ class Session:
 
     # ---- the page and its panels -------------------------------------------------------------------------------------
     def root(self) -> dict:
+        """The root of the page now open."""
         return self.folder.roots.get(self.pages[self.page]["file"], {}) if self.page in self.pages else {}
 
     def panels(self) -> Dict[str, dict]:
+        """The open page's panels by id, nested ones included."""
         out: Dict[str, dict] = {}
 
         def walk(lst: Any) -> None:
@@ -119,6 +121,7 @@ class Session:
         return out
 
     def rows_of(self, panel: dict) -> List[dict]:
+        """The rows a panel reads from the page's data."""
         ref = panel.get("rows") or panel.get("data")
         entry = ref[2:] if isinstance(ref, str) and ref.startswith("$.") else ref if isinstance(ref, str) else None
         d = (self.root().get("data") or {}).get(entry) if entry else None
@@ -126,11 +129,13 @@ class Session:
         return list((self.data.get(table) or {}).get("rows") or [])
 
     def may_open(self, page: str) -> bool:
+        """Whether the session's permissions open a page."""
         req = self.pages[page].get("requires")
         return not req or req in self.perms
 
     # ---- expressions the runner can read (the rest is the compiler's) ------------------------------------------------
     def value(self, expr: Any) -> Any:
+        """An expression of the application resolved against the session's state."""
         if not isinstance(expr, str):
             return expr
         e = expr.strip()
@@ -172,6 +177,7 @@ class Session:
         return v if isinstance(v, Unread) else bool(v)
 
     def effects(self, lst: Any, notes: List[str]) -> None:
+        """Applies a list of effects, noting what could not be done."""
         for e in lst if isinstance(lst, list) else []:
             if not isinstance(e, dict):
                 continue
@@ -223,6 +229,7 @@ class Session:
                 notes.append(f"fired {e['fire']}")
 
     def go(self, page: str, args: Dict[str, Any], notes: List[str]) -> None:
+        """Opens a page with arguments, noting an unknown or forbidden one."""
         if page not in self.pages:
             notes.append(f"RCH-2141: no page {page}")
             return
@@ -233,6 +240,7 @@ class Session:
         self.page, self.args, self.overlay, self.last_open_refused = page, args, None, None
 
     def write(self, action: str, values: Dict[str, Any], notes: List[str]) -> None:
+        """Records a write the application asked for; nothing is written (dry run)."""
         self.writes += 1
         self.last_write = action
         unread = sorted(k for k, v in values.items() if isinstance(v, Unread))
@@ -248,6 +256,7 @@ class Session:
 
     # ---- one step ----------------------------------------------------------------------------------------------------
     def step(self, s: dict) -> Dict[str, Any]:
+        """Performs one step and judges its expect."""
         notes: List[str] = []
         verb = next((k for k in s if k != "expect"), None)
         v = s.get(verb) if verb else None
@@ -391,6 +400,7 @@ class Session:
 
     # ---- assertions --------------------------------------------------------------------------------------------------
     def judge(self, expect: dict) -> List[Dict[str, Any]]:
+        """Each expectation with whether it holds and why not."""
         out = []
         for k, want in expect.items():
             res, why = self._judge(k, want)
@@ -463,6 +473,7 @@ class Session:
         return "not-judged", "a painted screen decides it"
 
     def summary(self) -> Dict[str, Any]:
+        """The session as it stands: page, overlay, state, controls and outcome."""
         return {"page": self.page, "overlay": self.overlay, "state": {n: ("unknown" if "app.state." + n in self.unknown else "set" if v else "empty")
                                                             for n, v in sorted(self.state.items())},
                 "controls": {n: ("set" if v else "empty") for n, v in sorted(self.controls.items())}, "outcome": self.outcome,

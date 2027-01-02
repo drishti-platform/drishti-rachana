@@ -31,6 +31,7 @@ export function parseCsv(text) {
   return rows.map((r) => Object.fromEntries(head.map((h, j) => [h, r[j] === undefined || r[j] === '' ? null : cols[j] ? Number(r[j]) : r[j]])));
 }
 
+/** The rows of a data file by its extension: csv, jsonl, or JSON (a list, or {rows}). */
 export function parseRows(name, text) {
   if (/\.csv$/.test(name)) return parseCsv(text);
   if (/\.jsonl$/.test(name)) return text.split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));

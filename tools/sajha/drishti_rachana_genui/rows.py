@@ -25,6 +25,7 @@ _local_tools: dict[str, Callable[[dict], Any]] = {}
 
 
 class SourceError(ValueError):
+    """A data source's refusal, with its code and table."""
     def __init__(self, code: str, message: str, table: str = ""):
         super().__init__(message)
         self.code, self.table = code, table
@@ -36,6 +37,7 @@ def register_tool(name: str, fn: Callable[[dict], Any]) -> None:
 
 
 def unregister_tool(name: str) -> None:
+    """Removes a local data tool."""
     _local_tools.pop(name, None)
 
 
@@ -68,6 +70,7 @@ def _call_sajha(name: str, arguments: dict) -> Any:
 
 
 def call_tool(name: str, arguments: dict) -> Any:
+    """Calls a data tool: a local one when registered, else the host's."""
     if name in _local_tools:
         return _local_tools[name](arguments)
     try:

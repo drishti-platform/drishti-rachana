@@ -27,6 +27,7 @@ APPROVER = "genui:approve"
 
 
 def offered_tables() -> List[str]:
+    """The names of the tables the standalone data sources offer."""
     from .backends import standalone
     from . import sources
     sources.ensure()
@@ -228,6 +229,7 @@ class AppStore:
         return next((v for v in self.versions.values() if v["app"] == name and v["state"] == APPROVED), None)
 
     def get(self, who: str, name: str, version: str, perms: Optional[Iterable[str]] = None) -> Optional[Dict[str, Any]]:
+        """A stored version the caller may see, else None."""
         mine = self._perms(perms)
         with self.lock:
             self._sweep()
@@ -246,6 +248,7 @@ class AppStore:
         return False
 
     def list(self, who: str, perms: Optional[Iterable[str]] = None) -> Dict[str, List[Dict[str, Any]]]:
+        """The applications and versions visible to the caller."""
         mine = self._perms(perms)
         with self.lock:
             self._sweep()
@@ -275,6 +278,7 @@ class AppStore:
 
     # ---- a person's decisions (the host's own screens; never a tool) -----------------------------------------------------
     def propose(self, who: str, name: str, version: str) -> Dict[str, Any]:
+        """Moves the caller's draft to proposed; refused when it is not their draft."""
         with self.lock:
             v = self.versions.get((who, version))
             if v is None or v["app"] != name or v["state"] != DRAFT:
@@ -290,6 +294,7 @@ class AppStore:
             return v
 
     def approve(self, who: str, name: str, version: str, perms: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        """Approves a proposed version; needs the approver permission."""
         if APPROVER not in self._perms(perms):
             raise _refuse(f"{who} may not approve applications (permission {APPROVER})")
         with self.lock:
@@ -307,6 +312,7 @@ class AppStore:
             return v
 
     def clear(self) -> None:
+        """Forgets every version."""
         with self.lock:
             self.versions.clear()
 

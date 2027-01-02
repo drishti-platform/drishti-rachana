@@ -45,6 +45,7 @@ def add_sink(fn: Sink) -> None:
 
 
 def remove_sink(fn: Sink) -> None:
+    """Stops sending stream operations to a function."""
     with _slock:
         if fn in _sinks:
             _sinks.remove(fn)
@@ -105,6 +106,7 @@ class Streams:
 
     # ---- the three tools -------------------------------------------------------------------------------------------
     def begin(self, args: dict) -> dict:
+        """Starts a framed stream from a head; needs the compiler on V8."""
         eng = checker.engine()
         if eng is None or not hasattr(eng, "stream"):
             return {"streaming": False, "error": _problem("RGK-197", "framed streaming needs the compiler on V8 with the streaming bundle "
@@ -173,6 +175,7 @@ class Streams:
         return out
 
     def panel(self, args: dict) -> dict:
+        """Adds one panel to a stream and answers its problems."""
         st = self._get(args.get("board", ""))
         if isinstance(st, dict):
             return st
@@ -184,6 +187,7 @@ class Streams:
         return self._answer(st, step)
 
     def end(self, args: dict) -> dict:
+        """Compiles the panels as one Sutra and closes the stream."""
         st = self._get(args.get("board", ""))
         if isinstance(st, dict):
             return st

@@ -157,6 +157,7 @@ function loadedElements(given, host) {
   return k && typeof k.ELEMENTS_VERSION === 'string' ? { elementsVersion: k.ELEMENTS_VERSION } : null;
 }
 
+/** One page of an application on screen: its view model painted, and its effects sent to the host. */
 export class AppPage {
   /**
    * @param {Object} o {painter: the <elements-view> element (or an object with options, viewModel, handle), host, words?, views?: Elements' views_core}

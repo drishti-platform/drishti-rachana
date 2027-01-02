@@ -44,6 +44,7 @@ function shared(ch) {
   };
 }
 
+/** The tables of a Data Protocol host as data sources for the panels of a screen. */
 export class RdpTables {
   /**
    * @param {Object} data Elements' drishti-data-rdp library (elementsData())

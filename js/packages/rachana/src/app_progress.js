@@ -17,9 +17,11 @@ const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
 const own = Object.prototype.hasOwnProperty;
 
+/** The panel kind that shows runs and their progress. */
 export const PROGRESS_KIND = 'progress';
 /** The Elements library that holds the progress element. */
 export const PROGRESS_LIBRARY = 'drishti-inputs-runs';
+/** The states after which a run does not change again. */
 export const END_TRIGGERS = Object.freeze(['done', 'failed', 'cancelled']);
 /** The words of this kind (a host may pass its own through options.messages). */
 export const PROGRESS_WORDS = Object.freeze({ runUnpainted: 'The runs cannot be drawn here', runCancelRefused: 'The run was not cancelled: {why}' });

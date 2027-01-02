@@ -47,6 +47,7 @@ def csp(data_origins: list[str]) -> str:
 
 @dataclass
 class Board:
+    """A published or streaming screen held by the standalone board server."""
     id: str
     owner: str
     title: str
@@ -74,6 +75,7 @@ class Board:
         return out
 
     def message(self) -> dict:
+        """What a reader's page is sent: the screen, or the stream's operations so far."""
         if self.streaming:
             return {"type": "stream", "id": self.id, "version": self.version, "title": self.title, "ops": list(self.ops), "catch-up": True,
                     "libraries": self.libraries, "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(self.updated))}
@@ -91,6 +93,7 @@ class Board:
 
 
 class BoardStore:
+    """The boards of this process; they expire."""
     def __init__(self):
         from .framed import Streams
         self.boards: dict[str, Board] = {}
@@ -105,6 +108,7 @@ class BoardStore:
 
     def publish(self, sutra: str, tables: dict, protocol: Optional[str], libraries: list, title: str,
                 board: Optional[str] = None) -> Board:
+        """Creates a board, or replaces the caller's board of that id."""
         owner = audit.caller()
         with self.lock:
             self._expire()
@@ -128,6 +132,7 @@ class BoardStore:
             return b
 
     def get(self, board_id: str) -> Optional[Board]:
+        """The board of an id, or None when unknown or expired."""
         with self.lock:
             self._expire()
             return self.boards.get(board_id)
@@ -290,6 +295,7 @@ def ensure_server(catalogue_loader) -> str:
 
 
 def stop_server() -> None:
+    """Stops the board server when one runs."""
     global _server
     with _slock:
         if _server is not None:

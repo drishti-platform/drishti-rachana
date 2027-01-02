@@ -51,6 +51,7 @@ def _limits(c: Optional[dict]) -> apps.Limits:
 
 
 class DrishtiApps:
+    """The application and language-card tools of the Drishti backend."""
     # ---- the card --------------------------------------------------------------------------------------------------
     def _card(self) -> Tuple[Optional[dict], Optional[dict]]:
         code, out = self._call("GET", PREFIX + "/language")

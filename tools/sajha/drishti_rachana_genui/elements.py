@@ -43,16 +43,19 @@ def _load() -> Tuple[Dict[str, dict], Dict[str, Path]]:
 
 
 def reset() -> None:
+    """Forgets the loaded manifest and code facts."""
     with _lock:
         _cache.clear()
         _facts.clear()
 
 
 def manifest() -> Dict[str, dict]:
+    """Every Elements kind of the manifest."""
     return dict(_load()[0])
 
 
 def offered() -> List[str]:
+    """The kinds a Sutra may use here, by the manifest and the deployment's allow-list."""
     kinds, _ = _load()
     allow = set(settings().elements_offered)
     return sorted(k for k, e in kinds.items() if e.get("genui") == "offered" and (not allow or k in allow))
@@ -67,6 +70,7 @@ def remember_code_facts(bundle: str, report: dict) -> None:
 
 
 def code_facts() -> Dict[str, dict]:
+    """The facts of the code bundles checked so far, by hash."""
     with _lock:
         return dict(_facts)
 
@@ -121,6 +125,7 @@ def _schema(e: dict, where: Optional[Path]) -> Optional[dict]:
 
 
 def search(query: str = "", limit: int = 10, library: str = "") -> List[dict]:
+    """Offered kinds found by words and library."""
     kinds, _ = _load()
     words = [w for w in str(query or "").lower().split() if w]
     hits = []
@@ -137,6 +142,7 @@ def search(query: str = "", limit: int = 10, library: str = "") -> List[dict]:
 
 
 def get(kind: str) -> dict:
+    """One offered kind in full, or a not-found answer."""
     kinds, where = _load()
     e = kinds.get(kind)
     if e is None or kind not in offered():

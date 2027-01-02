@@ -35,10 +35,12 @@ def register_table(name: str, columns: list, in_words: str = "", title: str = ""
 
 
 def unregister_table(name: str) -> None:
+    """Removes a registered table."""
     _TABLES.pop(name, None)
 
 
 class StandaloneBackend(StandaloneApps, StandaloneBuild):
+    """Answers the tools from the kit's own libraries, checker and board server."""
     name = "standalone"
 
     def search(self, arguments):

@@ -16,6 +16,7 @@ export function libCommand(args, env = process.env, command = "lib") {
   return null;
 }
 
+/** The "lib" command, run by the Java command line; returns the exit status (2 when no JVM or jar is configured). */
 export async function lib(args, io) {
   const cmd = libCommand(args);
   if (!cmd) {

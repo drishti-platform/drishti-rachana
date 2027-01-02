@@ -32,17 +32,20 @@ def caller() -> str:
 
 
 def add_hook(fn: Callable[[dict], None]) -> None:
+    """Adds a function that receives every audit event."""
     with _lock:
         _hooks.append(fn)
 
 
 def remove_hook(fn: Callable[[dict], None]) -> None:
+    """Removes an audit hook."""
     with _lock:
         if fn in _hooks:
             _hooks.remove(fn)
 
 
 def event(kind: str, **fields: Any) -> dict:
+    """Records an audit event with the caller: to the log, the audit file and the hooks."""
     e = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "event": f"rachana.genui.{kind}", "caller": caller(), **fields}
     log.info(json.dumps(e, sort_keys=True, default=str))
     path = settings().audit_file

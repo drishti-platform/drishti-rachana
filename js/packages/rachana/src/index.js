@@ -29,4 +29,5 @@ export { rowsOf, rowsValue, mountRows } from './app_rows.js';
 export { bulkOf, mountBulkBar, barProblems, eachOf, eachRecords, eachGate } from './app_bulk.js';
 export { dragOf, rowKeyOf, moveEvent, dropEvent, fillEvent, Moves, moveTargets, paintMoveMenu } from './app_drag.js';
 export { appFormKind, needsAppForm, APP_FORM_KIND } from './app_form.js';
+/** What this package does so far, in words. */
 export const STATUS = "bundles built; data client and <rachana-view> (B2, B3), the worker bind (R4), applications (contract 1.10), element and code panels (contracts 1.11, 1.12), complete applications (contract 1.13: progress, upload, notices, bulk, rows, moves)";

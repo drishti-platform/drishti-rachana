@@ -40,6 +40,7 @@ import { workerSupported, startWorker } from './worker_screen.js';
 import { AppPage, isAppView } from './app_view.js';
 import { element, nodes } from './nodes.js';
 
+/** The tag name of the custom element. */
 export const RACHANA_VIEW = 'rachana-view';
 const DATE = /^\d{4}-\d{2}-\d{2}$/, INSTANT = /^\d{4}-\d{2}-\d{2}T[\d:.]+(Z|[+-]\d{2}:?\d{2})$/;
 

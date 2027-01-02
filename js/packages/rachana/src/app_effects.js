@@ -24,6 +24,7 @@ export const COPY_MAX = 10000;
 export const PAGE_CONFIRM_MAX = 200;
 /** SPEC 2.18.3.4: an event's payload, evaluated: at most 16 fields and 4 KB of text. */
 export const PAYLOAD_FIELDS = 16;
+/** The most characters one text value of an effect payload may hold. */
 export const PAYLOAD_TEXT = 4096;
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -59,6 +60,7 @@ export function isEffectList(v) {
  * @returns {{vm: Object, tails: Map<string, {effects: Object[], pageConfirm: ?string}>}}
  */
 let SEQ = 0;                                  // carriers are named once per page lifetime: a carrier of an older view never names a newer tail
+/** The view model with its application effects rewritten into the form the painter takes; the first confirm of a list guards the rest. */
 export function adaptEffects(vm) {
   const tails = new Map();
   const cut = (list, pageConfirm) => {

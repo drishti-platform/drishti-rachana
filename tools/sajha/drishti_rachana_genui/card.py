@@ -76,6 +76,7 @@ def set_permissions_provider(fn: Optional[Callable[[], Iterable[str]]]) -> None:
 
 
 def permissions() -> List[str]:
+    """The person's permissions, sorted."""
     return sorted(set(_permissions() if _permissions else settings().permissions))
 
 
@@ -91,15 +92,18 @@ def usable_layers() -> List[str]:
 
 
 def offered_kinds() -> List[str]:
+    """The Elements kinds offered here, sorted."""
     from . import elements
     return sorted(elements.offered())
 
 
 def ai_on() -> bool:
+    """Whether AI is on for this deployment."""
     return bool(settings().ai)
 
 
 def ai_refusal() -> Dict[str, Any]:
+    """The refusal answered when AI is off."""
     return {"code": "RGK-215", "message": "AI is off on this deployment: nothing new is previewed, proposed or streamed. Approved applications "
             "still run; describe_app, inspect_app, drive_app and test_app still answer", "fix": {"hint": "ask an administrator, or work on a stored version"}}
 

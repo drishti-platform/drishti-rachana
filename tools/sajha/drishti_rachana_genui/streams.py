@@ -30,6 +30,7 @@ _TYPES = {"string": "text", "number": "number", "integer": "number", "boolean": 
 
 
 def source_kind(table: dict) -> str:
+    """A table's source kind, as declared or implied by its feed."""
     return table.get("source-kind") or ("sajha-stream" if table.get("feed") == "sajha-stream" else "live-table" if table.get("live") else "snapshot")
 
 

@@ -16,6 +16,7 @@ import { studio } from "./studio.js";
 import { serve } from "./server.js";
 import { conformance } from "./conformance.js";
 
+/** What this package does so far, in words. */
 export const STATUS = "lint, new, build, painter included, preview, studio, lib, serve, conformance protocol";
 
 const HELP = `rachana <command>

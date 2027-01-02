@@ -15,6 +15,7 @@ function call(rt, op, req) {
   return r;
 }
 
+/** Builds a screen from a Sutra that arrives head first and then panel by panel, painting what already compiles. */
 export class StreamAssembler {
   /**
    * @param {Object} rt the initialised runtime bundle (loadRuntime)

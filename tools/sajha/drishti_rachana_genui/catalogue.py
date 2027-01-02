@@ -169,6 +169,7 @@ def _parts(name: str) -> set:
 
 @dataclass
 class Entry:
+    """One fragment or block of a library, as its doc block describes it."""
     id: str
     library: str
     library_version: str
@@ -185,13 +186,16 @@ class Entry:
 
     @property
     def kind(self) -> str:
+        """What it is; fragment when the document does not say."""
         return str(self.doc.get("kind") or "fragment")
 
     @property
     def status(self) -> str:
+        """Its lifecycle status; stable when the document does not say."""
         return str(self.doc.get("status") or "stable")
 
     def shape(self) -> dict:
+        """The tables and values its parameters ask for, by which search matches data."""
         tables, values = {}, {}
         for n, p in self.params.items():
             if not isinstance(p, dict):
@@ -207,10 +211,12 @@ class Entry:
         return {"tables": tables, "values": values}
 
     def summary_json(self) -> dict:
+        """The short form a search answers."""
         return {"id": self.id, "library": self.library, "name": self.name, "major": self.major, "level": self.level,
                 "doc": self.doc, "shape": self.shape()}
 
     def full_json(self) -> dict:
+        """The whole interface that get_fragment answers."""
         return {**self.summary_json(), "library_version": self.library_version, "file": self.file, "params": self.params,
                 "slots": self.slots, "emits": self.emits}
 
@@ -268,11 +274,13 @@ class Catalogue:
         return max(hits, key=lambda e: e.major) if len({(e.library, e.name) for e in hits}) == 1 else None
 
     def nearest(self, ref: str, n: int = 5) -> list[str]:
+        """The names closest to a reference that was not found."""
         import difflib
         names = sorted({f"{e.library}/{e.name}" for e in self.entries.values()})
         return difflib.get_close_matches(ref.split("@")[0], names, n=n, cutoff=0.4)
 
     def library_files(self, names: Iterable[str]) -> dict[str, str]:
+        """The files of the named libraries, as the compiler takes them."""
         return {f"rachana_libs/{n}/{p}": t for n in names if n in self.libraries for p, t in self.libraries[n]["files"].items()}
 
     # ---- search -------------------------------------------------------------------------------------------------------------
@@ -381,6 +389,7 @@ class Catalogue:
 
     def search(self, query: str = "", tables: Optional[dict] = None, category: str = "", library: str = "",
                limit: int = 10, allowed: Optional[Iterable[str]] = None, kind: str = "") -> list[dict]:
+        """Fragments ranked by words, data shape, category and library; only allowed libraries when given."""
         words = self.words(query)
         allowed = set(allowed or [])
         page = bool(set(_tokens(query.replace("-", " "))) & {_stem(w) for w in PAGE_WORDS} or set(WORD.findall(query.lower())) & PAGE_WORDS)
@@ -434,6 +443,7 @@ class Catalogue:
         return out
 
     def to_json(self) -> dict:
+        """The whole catalogue with its problems."""
         return {"libraries": [{"name": n, "version": l.get("version", "")} for n, l in sorted(self.libraries.items())],
                 "fragments": [self.entries[k].full_json() for k in sorted(self.entries)], "problems": self.problems}
 

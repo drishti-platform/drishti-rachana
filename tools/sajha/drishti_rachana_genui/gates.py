@@ -63,12 +63,14 @@ def lg11(cat: "catalogue.Catalogue", library: str) -> list[str]:
 
 
 def run(paths: Iterable[str], libraries: Optional[Iterable[str]] = None) -> list[str]:
+    """The findings of the library gates (LG-10, LG-11) over the libraries at the paths."""
     cat = catalogue.load(list(paths))
     names = list(libraries or sorted(cat.libraries))
     return [f for n in names for f in lg10(cat, n) + lg11(cat, n)]
 
 
 def main(argv: Optional[list] = None) -> int:
+    """Command line of the library gates; returns the exit status."""
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
         print(__doc__.strip().splitlines()[-1].strip(), file=sys.stderr)

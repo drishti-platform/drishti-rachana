@@ -22,6 +22,7 @@ def _list(v: str) -> list[str]:
 
 @dataclass
 class Settings:
+    """The kit's settings, read from the configuration file and the environment."""
     #: Which backend answers the tools: standalone (the kit's own libraries, checker and board server) or drishti (HTTP to a Drishti server)
     backend: str = "standalone"
     #: The Drishti server (backend drishti), e.g. https://drishti.example:18480. Config-file key: "drishti.url". The user's token is
@@ -101,6 +102,7 @@ class Settings:
 
     @staticmethod
     def load(env: Optional[dict] = None) -> "Settings":
+        """Reads the settings from the file named by RACHANA_GENUI_CONFIG and the environment."""
         env = os.environ if env is None else env
         s = Settings()
         cfg = env.get("RACHANA_GENUI_CONFIG")
@@ -145,6 +147,7 @@ _current: Optional[Settings] = None
 
 
 def settings() -> Settings:
+    """The settings of this process, loaded once."""
     global _current
     if _current is None:
         _current = Settings.load()

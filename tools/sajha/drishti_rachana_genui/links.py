@@ -40,6 +40,7 @@ def register_link(kind: str, address: str, title: str = "") -> None:
 
 
 def unregister_link(kind: str) -> None:
+    """Removes the link of a record kind."""
     _KINDS.pop(kind, None)
 
 
@@ -49,6 +50,7 @@ def set_base(base: str = "") -> None:
 
 
 def clear() -> None:
+    """Removes every link kind and the base address."""
     _KINDS.clear()
     _BASE["value"] = ""
 

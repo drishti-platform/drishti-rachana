@@ -12,6 +12,7 @@ import { insertUse } from "./rachana_studio_model.js";
 
 /** The paths of the panels of a Sutra: panels[0], panels[1] ... and, in the analytic profile, pages[0].panels[1] (a page's own list). */
 const PANEL_PATH = /^(pages\[\d+\]\.)?panels\[\d+\](\.panels\[\d+\])*$/;
+/** Matches the document path of a panel item. */
 export const PANEL_PATH_RE = PANEL_PATH;
 
 /** Every panel item of a document with its path: the top-level `panels:` list, then each page's, and the panels a container (tabs, group) holds in its own `panels:` (the same scheme, nested). [[item, path]] */
@@ -62,6 +63,7 @@ export function panelFacts(parse, path) {
 
 const toList = (v) => (v === null || v === undefined ? [] : Array.isArray(v) ? v.map(String) : [String(v)]);
 
+/** Holds a Sutra as text and document together and applies edits that keep the author's formatting, with undo. */
 export class SutraWriter {
   /** @param {{yaml: Object, yamlRanges: function, pathAtLine: function, CommandStack: function}} deps  @param {string} [text] */
   constructor(deps, text = "") {
