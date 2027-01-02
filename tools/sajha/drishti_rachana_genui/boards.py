@@ -110,10 +110,8 @@ class BoardStore:
             self._expire()
             if board:
                 b = self.boards.get(board)
-                if b is None:
+                if b is None or b.owner != owner:                 # the same words: a caller learns nothing about another's board
                     raise KeyError(f"no board '{board}' (it may have expired): publish without board to start a new one")
-                if b.owner != owner:
-                    raise PermissionError(f"board '{board}' belongs to another user")
                 b.sutra, b.tables, b.protocol, b.libraries, b.title = sutra, tables, protocol, libraries, title or b.title
                 b.streaming, b.ops = False, []
                 b.version += 1
@@ -142,10 +140,8 @@ class BoardStore:
             self._expire()
             if board:
                 b = self.boards.get(board)
-                if b is None:
+                if b is None or b.owner != owner:                 # the same words: a caller learns nothing about another's board
                     raise KeyError(f"no board '{board}' (it may have expired): begin without board to start a new one")
-                if b.owner != owner:
-                    raise PermissionError(f"board '{board}' belongs to another user")
                 b.tables, b.protocol, b.libraries, b.title = tables, protocol, libraries, title or b.title
                 b.version += 1
                 b.updated = time.time()

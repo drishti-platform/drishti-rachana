@@ -126,10 +126,8 @@ class StandaloneBackend(StandaloneApps, StandaloneBuild):
     def _own_board(self, board_id):
         """(board, None) for the caller's own board; (None, {"error": ...}) for one that is unknown, expired or someone else's."""
         b = boards.STORE.get(board_id)
-        if b is None:
+        if b is None or b.owner != audit.caller():               # the same words: a caller learns nothing about another's board
             return None, {"error": {"code": "RGK-172", "message": f"no board '{board_id}' (it may have expired)"}}
-        if b.owner != audit.caller():
-            return None, {"error": {"code": "RGK-172", "message": f"board '{board_id}' belongs to another user"}}
         return b, None
 
     def update(self, arguments):

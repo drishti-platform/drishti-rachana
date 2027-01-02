@@ -264,7 +264,8 @@
         "expected": { "type": "array", "maxItems": 40, "items": { "type": "string" } },
         "more": { "type": "integer", "minimum": 1 },
         "fix": {
-          "type": "array",
+          "description": "The certain fix the problem carries; null: it carries none.",
+          "type": ["array", "null"],
           "items": {
             "type": "object", "required": ["range", "text"], "additionalProperties": false,
             "properties": { "range": { "$ref": "#/$defs/range" }, "text": { "type": "string" } }

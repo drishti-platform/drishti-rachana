@@ -4,7 +4,7 @@ A Sutra is YAML. Required: `rachana: 1.13`, `sutra: a-name`, `version: 1`, `titl
 Other top-level keys: app, args, controls, data, description, doc, functions, interact, keys, layout, let, libraries, notes, on, overlays, page, phone, refresh, state, strip, submit.
 Data: `data: { name: { table: name } }`, then read `$.name`. A panel reads `rows:`; inside a row, `@.column`.
 
-Panel keys: id, kind, title, span (1-12), height, show, columns, emits, waits. Column keys: bar, bind, columnGroupShow, fixedPin, fixedPlace, fmt, group, headerTooltip.
+Panel keys: id, kind, title, span (1-12), height, show, columns, emits, waits. Column keys: label, bind, fmt, tone, total, sub, link, bar, heat, icon.
 
 ## Panel kinds (required keys)
 

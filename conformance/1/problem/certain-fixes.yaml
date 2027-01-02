@@ -289,7 +289,7 @@ cases:
       panels: []
     expect:
       ok: false
-      problems: [{"code": "RCH-2009", "fix": [{"range": {"start": {"line": 1, "column": 10, "offset": 9}, "end": {"line": 1, "column": 14, "offset": 13}}, "text": "1.13"}]}]
+      problems: [ { code: RCH-2009, fix: null } ]
 
   - id: a-key-of-a-newer-level
     kind: problem
@@ -360,3 +360,88 @@ cases:
     expect:
       ok: false
       problems: [{"code": "RCH-2010"}]
+
+  - id: no-fix-with-a-bracket-opened-after-the-unclosed-one
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "round(sum($.t, 'a') / count($.t, 2)" }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2101, fix: null } ]
+
+  - id: no-fix-when-several-formats-are-as-near
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: 1, fmt: pct1 }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2020, fix: null } ]
+
+  - id: no-rename-of-a-name-of-three-letters
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: metric, value: "sun($.t, 'a')" }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2101, fix: null } ]
+
+  - id: no-rename-two-edits-away-from-a-short-name
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: tabxx, rows: $.t }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2021, fix: null } ]
+
+  - id: no-rename-of-a-key-that-is-real-elsewhere
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, columns: [ { label: A, kind: a } ] }
+    expect:
+      ok: false
+      problems: [ { code: RCH-2011, fix: null }, { code: RCH-2010 } ]

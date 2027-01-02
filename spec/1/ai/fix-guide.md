@@ -7,7 +7,7 @@ how often codes occur in the conformance suite and from common mistakes; revisit
 | Code | Means | Do |
 |---|---|---|
 | `RCH-2008` | a key or kind newer than the `rachana:` level | raise `rachana:` to the level named |
-| `RCH-2009` | the level is newer than the compiler | use the level named |
+| `RCH-2009` | a level the compiler does not read | write a level it reads; do not lower one without need |
 | `RCH-2010` | a required key is missing | add it (`version: 1`, `rows`, `value`...) |
 | `RCH-2011` | an unknown key | use the name in `expected`; spell keys as the card does |
 | `RCH-2012` | a value of the wrong shape | a list takes `[ {...} ]`, not a single mapping |
@@ -21,7 +21,6 @@ how often codes occur in the conformance suite and from common mistakes; revisit
 | `RCH-2049` | an old spelling | use the new one named |
 | `RCH-2071` | a column the table does not have | copy the column name exactly |
 | `RCH-2101` | a bad expression | `==` not `=`, lower-case `and`/`or`/`not`, balanced brackets, quote the expression |
-| `RCH-2102` | a value of the wrong type | check the column's type |
 | `RCH-2114` | an unknown fragment | take the name from the search |
 | `RCH-2141` | a link or action the Sutra may not write | use a column's `ref` |
 | `RGK-111` | a table that was not offered | use only the tables described |

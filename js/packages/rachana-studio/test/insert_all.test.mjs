@@ -3,7 +3,7 @@
  * Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
  */
 // A13: every typed fragment of every library under libraries/ inserts into an empty Sutra with the form's defaults and the compiler (the bundle's own
-// check, at the newest language level, with the libraries as files) finds no error. The count is 192: a lower count means a fragment was skipped. A required value the form
+// check, at the newest language level, with the libraries as files) finds no error. The count is 201: a lower count means a fragment was skipped. A required value the form
 // has no default for starts as the fragment's own example (a structure is typed as YAML); the test adds only a number, an enum option or a lambda.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -68,5 +68,5 @@ test("every typed fragment of every library inserts with the form's defaults and
   }
   console.log(`insert_all: ${count} fragments, ${failures.length} with errors`);
   assert.deepEqual(failures, [], failures.join("\n"));
-  assert.equal(count, 192, `${count} typed fragments (192 expected)`);
+  assert.equal(count, 201, `${count} typed fragments (201 expected)`);
 });

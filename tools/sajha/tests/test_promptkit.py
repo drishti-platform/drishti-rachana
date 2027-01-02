@@ -44,7 +44,7 @@ def test_every_snippet_is_a_conformance_case():
 
 
 def test_every_example_passes_the_kits_rules_on_its_tables(kit):
-    for ex in yaml.safe_load((ROOT / "tools" / "docs" / "prompt_kit" / "examples.yaml").read_text(encoding="utf-8")):
+    for ex in prompt_kit.examples_of():
         tables = {t: {"columns": [{"name": c, "type": k} for c, k in cols.items()]} for t, cols in ex["tables"].items()}
         found = checker.check(ex["sutra"], tables, count=False)["problems"]
         assert [p for p in found if p["code"] not in ("RGK-150", "RCH-2093")] == [], f"{ex['intent']}/{ex['name']}: {found}"

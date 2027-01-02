@@ -102,3 +102,16 @@ def test_one_change_and_only_the_owners(more, monkeypatch):
     assert call(more, "update_dashboard", {"board": first["board"], "sutra": SUTRA})["error"]["code"] == "RGK-172"
     assert call(more, "describe_table", {"table": "limit_use", "board": first["board"]})["error"]["code"] == "RGK-172"
     assert call(more, "update_dashboard", {"board": "AAAAAAAAAAAAAAAA", "sutra": SUTRA})["error"]["code"] == "RGK-172"
+
+
+def test_an_unknown_board_and_anothers_are_refused_in_the_same_words(more, monkeypatch):
+    first = publish(more)
+    monkeypatch.setattr(audit, "caller", lambda: "someone-else")
+    unknown = "AAAAAAAAAAAAAAAA"
+    token = checker.token_for(SUTRA)
+    for name, args in (("update_dashboard", {"sutra": SUTRA}), ("describe_table", {"table": "limit_use"}),
+                       ("publish_ui", {"sutra": SUTRA, "check_token": token})):
+        said = {b: call(more, name, {**args, "board": b})["error"] for b in (first["board"], unknown)}
+        theirs, nobodys = said[first["board"]], said[unknown]
+        assert theirs["code"] == nobodys["code"] == "RGK-172", name
+        assert theirs["message"].replace(first["board"], unknown) == nobodys["message"], name

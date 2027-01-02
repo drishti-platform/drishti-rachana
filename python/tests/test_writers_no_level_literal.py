@@ -20,7 +20,7 @@ LATEST = _RELEASED[0] if _RELEASED else NEWEST
 
 # a writer: code that makes the text `rachana: 1.N`, or a string that is a level in a tool that writes Sutras
 WRITER_ROOTS = ["tools/sajha", "tools/libraries", "js/packages/rachana-cli/src", "js/packages/rachana-studio/src", "js/packages/rachana/src",
-                "python/src/drishti_rachana", "java"]
+                "python/src/drishti_rachana", "java", "tools/docs"]
 SKIP_PARTS = {"test", "tests", "node_modules", "dist", "bundle", "target", "results", "spec", "conformance-cases"}
 LITERAL = re.compile(r"""rachana:\s*1\.[2-9]|["']rachana["']\s*[:,]\s*["']?1\.[2-9]""")
 LEVEL_CONSTANT = re.compile(r"""\bLEVEL\s*=\s*["']1\.[2-9]""")          # not in Java: Core's own schema tables name their levels

@@ -629,7 +629,7 @@ public final class Cases {
     /** The certain fixes of the problems ({@link com.ash.drishtiplatform.rachana.ProblemFixes}), by the place of the problem. */
     private static List<com.ash.drishtiplatform.rachana.ProblemFixes.Fix> fixes(Map<String, Object> c,
             com.ash.drishtiplatform.rachana.profile.Grammar g, String file, List<com.ash.drishtiplatform.rachana.SutraProblem> ps) {
-        return com.ash.drishtiplatform.rachana.ProblemFixes.of(text(c.get("sutra")), ps, g, sutra -> compileProblems(c, g, file, sutra));
+        return com.ash.drishtiplatform.rachana.ProblemFixes.of(text(c.get("sutra")), ps, g, formats.names(), sutra -> compileProblems(c, g, file, sutra));
     }
 
     /** {@code ,"fix":[{range, text}]}: the edit of one problem, its places as a problem's range is written (SPEC 6.1). */

@@ -5,8 +5,11 @@
 package com.ash.drishtiplatform.rachana;
 
 import com.ash.drishtiplatform.rachana.profile.Grammar;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
+import java.util.Deque;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -19,7 +22,10 @@ import java.util.regex.Pattern;
  * The certain fixes of a compile's problems (SPEC 6.1 {@code fix}): text edits that a tool may apply without asking. A fix is certain by
  * construction, not by the rule that proposes it: each proposed edit is applied and the text compiled again, and the edit is kept only
  * when its problem is gone and the edited text has no error the text did not already have. Where two proposals of one problem both pass,
- * none is certain and none is given. Compiling is the caller's ({@code compile}), so a fix follows the same level, profiles and libraries.
+ * none is certain and none is given. An edit that compiles may still not be what the author meant, so a name is only proposed when it is
+ * close (none for a word of three letters or fewer, one edit below seven letters, two from there) and a repair with a choice in it is not
+ * given at all: more proposals than are tried, several names as near for a format or fragment, a bracket opened after the unclosed one,
+ * and a lower level for a Sutra written at a newer one. Compiling is the caller's ({@code compile}), so a fix follows the same level, profiles and libraries.
  */
 public final class ProblemFixes {
 
@@ -36,31 +42,33 @@ public final class ProblemFixes {
     }
 
     /** The most problems of one text that fixes are sought for, and the most proposals tried for each. */
-    private static final int PROBLEMS = 20, TRIES = 6;
+    private static final int PROBLEMS = 20, TRIES = 6, SHORT = 3, LONG = 7;
 
     private static final Pattern QUOTED = Pattern.compile("'([^'\\n]*)'");
     private static final Pattern NOT_ONE_OF = Pattern.compile("must be one of (.+), not '([^']*)'");
     private static final Pattern KNOWN = Pattern.compile("(?:expected one of|known:) (.+?)(?: at \\d+)?$");
-    private static final Pattern DID_YOU_MEAN = Pattern.compile("did you mean '([^']+)'");
     private static final Pattern EXPRESSION = Pattern.compile("^expression '(.*)': (.*)$", Pattern.DOTALL);
     private static final Pattern UNEXPECTED = Pattern.compile("unexpected '([^']+)' at (\\d+)");
     private static final Pattern ENDS_AT = Pattern.compile("expected '([)\\]}])' but the expression ends at (\\d+)");
     private static final Pattern NOT_NUMBER = Pattern.compile("not '(-?\\d+)'");
     private static final Pattern NEEDS_LEVEL = Pattern.compile("needs? (?:Rachana|rachana:?) (1\\.\\d+)");
-    private static final Pattern NEWEST = Pattern.compile("the newest it reads is (1\\.\\d+)");
     private static final Pattern NEXT_LEVEL = Pattern.compile("move this Sutra to (1\\.\\d+)");
 
     /** Keys written in the places a Sutra has them that the grammar's tables do not list (columns, controls, fields, effects). */
     private static final List<String> PART_KEYS = List.of("label", "bind", "fmt", "tone", "total", "link", "sub", "value", "kind", "id",
             "options", "default", "min", "max", "step", "range", "type", "required", "placeholder", "pattern", "on", "name", "title", "rows",
             "columns", "panels", "data", "controls", "state", "doc", "layout", "sutra", "version", "rachana", "libraries", "payload",
-            "emits", "span", "when", "use", "with", "as", "slots", "fields", "series", "limit", "empty", "search", "sort", "summary");
+            "emits", "span", "when", "use", "with", "as", "slots", "fields", "series", "limit", "empty", "search", "sort", "summary",
+            "bar", "heat", "icon", "group", "delta", "showWhen", "tooltipField", "movable");
 
     private ProblemFixes() {
     }
 
-    /** The certain fixes of {@code problems}, which {@code compile} found in {@code source}; edits never overlap. */
-    public static List<Fix> of(String source, List<SutraProblem> problems, Grammar grammar,
+    /**
+     * The certain fixes of {@code problems}, which {@code compile} found in {@code source}; edits never overlap. {@code formats} are the
+     * format names of the run.
+     */
+    public static List<Fix> of(String source, List<SutraProblem> problems, Grammar grammar, Collection<String> formats,
             Function<String, List<SutraProblem>> compile) {
         List<Fix> found = new ArrayList<>();
         for (int i = 0; i < Math.min(problems.size(), PROBLEMS); i++) {
@@ -69,11 +77,11 @@ public final class ProblemFixes {
                 continue;                                                    // a problem of another file
             }
             List<Fix> passing = new ArrayList<>();
-            int tried = 0;
-            for (Fix f : proposals(source, p, problems, grammar)) {
-                if (tried++ >= TRIES) {
-                    break;
-                }
+            List<Fix> proposed = proposals(source, p, grammar, formats);
+            if (proposed.size() > TRIES) {
+                continue;                                                    // not all would be tried: none is certain
+            }
+            for (Fix f : proposed) {
                 List<SutraProblem> after = compile.apply(f.applyTo(source));
                 if (after.size() <= problems.size() && after.stream().noneMatch(q -> same(p, q))
                         && after.stream().allMatch(q -> !q.error() || problems.stream().anyMatch(o -> same(o, q)))) {
@@ -111,27 +119,27 @@ public final class ProblemFixes {
 
     // ---- proposals -------------------------------------------------------------------------------------------------------------------
 
-    private static List<Fix> proposals(String source, SutraProblem p, List<SutraProblem> all, Grammar grammar) {
+    private static List<Fix> proposals(String source, SutraProblem p, Grammar grammar, Collection<String> formats) {
         List<Fix> out = new ArrayList<>();
         String m = p.message();
         int from = p.range().offset(), to = p.range().endOffset();
         switch (p.code()) {
             case "RCH-2011", "RCH-2023" -> {
                 String bad = firstQuoted(m);
-                for (String good : nearest(bad, vocabulary(grammar))) {
-                    replaceKey(out, source, p, to, bad, good);
+                Set<String> words = vocabulary(grammar);
+                if (!words.contains(bad)) {                                  // a real key in the wrong place is not a misspelling
+                    for (String good : nearest(bad, words)) {
+                        replaceKey(out, source, p, to, bad, good);
+                    }
                 }
             }
             case "RCH-2021" -> rename(out, source, p, from, to, firstQuoted(m), listed(m));
-            case "RCH-2020", "RCH-2036", "RCH-2114" -> {
-                Matcher d = DID_YOU_MEAN.matcher(m);
-                String bad = firstQuoted(m);
-                if (d.find()) {
-                    replaceWord(out, source, p, from, to, bad, d.group(1));
-                } else if (p.code().equals("RCH-2114")) {
-                    rename(out, source, p, from, to, bad, listed(m));
+            case "RCH-2020" -> {
+                if (m.startsWith("unknown format '")) {
+                    only(out, source, p, from, to, firstQuoted(m), formats);
                 }
             }
+            case "RCH-2114" -> only(out, source, p, from, to, firstQuoted(m), listed(m));
             case "RCH-2029" -> {
                 Matcher one = NOT_ONE_OF.matcher(m);
                 Matcher number = NOT_NUMBER.matcher(m);
@@ -155,10 +163,7 @@ public final class ProblemFixes {
             case "RCH-2024" -> duplicate(out, source, p, from, to, m);
             case "RCH-2010" -> missing(out, source, p, m);
             case "RCH-2008" -> level(out, source, p, NEEDS_LEVEL.matcher(m));
-            case "RCH-2009" -> {
-                level(out, source, p, NEWEST.matcher(m));
-                level(out, source, p, NEXT_LEVEL.matcher(m));
-            }
+            case "RCH-2009" -> level(out, source, p, NEXT_LEVEL.matcher(m));     // a retired level only: never a lower one
             case "RCH-2034" -> replaceKey(out, source, p, to, "type", "kind");
             case "RCH-2049" -> {
                 Matcher q = QUOTED.matcher(m);
@@ -183,6 +188,13 @@ public final class ProblemFixes {
         }
     }
 
+    /** {@code bad} written as the one name near it; nothing when several are as near. */
+    private static void only(List<Fix> out, String source, SutraProblem p, int from, int to, String bad, Collection<String> names) {
+        if (nearest(bad, names).size() == 1) {
+            rename(out, source, p, from, to, bad, names);
+        }
+    }
+
     /** A misspelt key is written before its problem's range (the range is the value): the last such word that a colon follows. */
     private static void replaceKey(List<Fix> out, String source, SutraProblem p, int to, String bad, String good) {
         if (bad == null || bad.isEmpty()) {
@@ -197,12 +209,15 @@ public final class ProblemFixes {
         }
     }
 
-    /** The candidates nearest to {@code bad}: at most two edits away (one for a short name), and only those of the nearest distance. */
+    /**
+     * The candidates nearest to {@code bad}, only those of the nearest distance. A difference of case is always near; otherwise none for a
+     * name of {@link #SHORT} letters or fewer, one edit below {@link #LONG} letters and two from there.
+     */
     private static List<String> nearest(String bad, Iterable<String> candidates) {
         if (bad == null || bad.isEmpty()) {
             return List.of();
         }
-        int best = bad.length() <= 3 ? 1 : 2;
+        int best = bad.length() <= SHORT ? 0 : bad.length() < LONG ? 1 : 2;
         List<String> near = new ArrayList<>();
         for (String c : candidates) {
             if (c.equals(bad)) {
@@ -276,9 +291,34 @@ public final class ProblemFixes {
                     out.add(new Fix(0, at + pos, at + pos + token.length(), good));
                 }
             }
-        } else if (end.find()) {
+        } else if (end.find() && nothingOpenedAfterTheUnclosed(text)) {
             out.add(new Fix(0, at + text.length(), at + text.length(), end.group(1)));
         }
+    }
+
+    /** True when the last bracket the text opens is the one it leaves unclosed (quoted text skipped): then the end is where it closes. */
+    private static boolean nothingOpenedAfterTheUnclosed(String text) {
+        Deque<Integer> open = new ArrayDeque<>();
+        int last = -1;
+        char quote = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (quote != 0) {
+                if (c == '\\') {
+                    i++;
+                } else if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '\'' || c == '"') {
+                quote = c;
+            } else if (c == '(' || c == '[' || c == '{') {
+                open.push(i);
+                last = i;
+            } else if ((c == ')' || c == ']' || c == '}') && !open.isEmpty()) {
+                open.pop();
+            }
+        }
+        return !open.isEmpty() && open.peek() == last;
     }
 
     /** A mapping written where a list of mappings is wanted, in flow style: {@code columns: { ... }} becomes {@code columns: [ { ... } ]}. */

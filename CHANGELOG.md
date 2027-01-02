@@ -7,8 +7,8 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 - **Certain fixes on compile problems** (SPEC 6.1 `fix`): asked for (`check(..., fix=True)`, a case's `fix: true`), a problem carries the
   text edits that repair it, each applied and compiled again before it is given: misspelt kinds, keys, options, values, formats and
-  functions, `=` for `==`, upper-case operators, a missing bracket, a span or level out of range, a repeated panel id and more. Without
-  the request no answer changes. The GenUI kit's `check_sutra` answers them as `fix.edits`.
+  functions, `=` for `==`, upper-case operators, a missing bracket, a span out of range, a repeated panel id and more. A fix is given only
+  where there is one repair: never a lower level, and no guess between names as near. Without the request no answer changes. The GenUI kit's `check_sutra` answers them as `fix.edits`.
 - **Advice on generated screens** (GenUI kit, warnings `RGK-136` to `RGK-139`): a donut of more than 12 slices, a line whose x is not in
   order, a metric with no `fmt`, a table of more than 20 columns.
 - **Nine more fragments for operations and AI work** (`ops` 1.1.0, `ai` 1.1.0; additions only): `ops/sla-figure`, `ops/throughput-chart`,

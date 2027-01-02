@@ -5,7 +5,7 @@
   name: headline-figures
   tables: { sales: { revenue: number, orders: integer } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: headline-figures
     version: 1
     title: { id: "'Headline figures'" }
@@ -17,7 +17,7 @@
   name: figures-with-change
   tables: { sales: { revenue: number, prior: number, margin: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: figures-with-change
     version: 1
     title: { id: "'Figures against last year'" }
@@ -30,7 +30,7 @@
   name: by-region
   tables: { sales: { region: text, revenue: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: revenue-by-region
     version: 1
     title: { id: "'Revenue by region'" }
@@ -41,7 +41,7 @@
   name: top-ten-with-total
   tables: { sales: { product: text, revenue: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: top-products
     version: 1
     title: { id: "'Top products'" }
@@ -53,7 +53,7 @@
   name: over-time
   tables: { daily: { day: date, revenue: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: daily-revenue
     version: 1
     title: { id: "'Daily revenue'" }
@@ -64,7 +64,7 @@
   name: two-series
   tables: { daily: { day: date, revenue: number, cost: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: revenue-and-cost
     version: 1
     title: { id: "'Revenue and cost'" }
@@ -76,7 +76,7 @@
   name: share-donut
   tables: { sales: { region: text, revenue: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: revenue-share
     version: 1
     title: { id: "'Revenue share'" }
@@ -87,7 +87,7 @@
   name: pivot-by-two
   tables: { positions: { book: text, currency: text, value: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: positions-by-book
     version: 1
     title: { id: "'Positions by book and currency'" }
@@ -98,7 +98,7 @@
   name: plain-table
   tables: { trades: { trade_id: text, book: text, value: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: trade-list
     version: 1
     title: { id: "'Trades'" }
@@ -116,7 +116,7 @@
   name: filtered-grid
   tables: { trades: { trade_id: text, book: text, value: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: trade-blotter
     version: 1
     title: { id: "'Trades by book'" }
@@ -133,7 +133,7 @@
   name: two-measures
   tables: { desks: { desk: text, pnl: number, risk: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: pnl-and-risk
     version: 1
     title: { id: "'PnL against risk'" }
@@ -145,7 +145,7 @@
   name: scatter-of-two
   tables: { desks: { desk: text, pnl: number, risk: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: risk-return
     version: 1
     title: { id: "'Risk and return'" }
@@ -157,7 +157,7 @@
   name: bins
   tables: { returns: { low: number, high: number, n: integer } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: return-distribution
     version: 1
     title: { id: "'Distribution of returns'" }
@@ -168,7 +168,7 @@
   name: bins-with-figures
   tables: { returns: { low: number, high: number, n: integer } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: return-figures
     version: 1
     title: { id: "'Returns'" }
@@ -180,7 +180,7 @@
   name: pick-and-show
   tables: { accounts: { id: text, name: text, balance: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: account-picker
     version: 1
     title: { id: "'Accounts'" }
@@ -197,7 +197,7 @@
   name: rows-of-the-picked
   tables: { accounts: { id: text, name: text }, moves: { account: text, day: date, amount: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: account-moves
     version: 1
     title: { id: "'Account moves'" }
@@ -219,7 +219,7 @@
   name: countries
   tables: { countries: { iso3: text, value: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: country-map
     version: 1
     title: { id: "'By country'" }
@@ -230,7 +230,7 @@
   name: map-and-ranking
   tables: { countries: { iso3: text, name: text, value: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: country-exposure
     version: 1
     title: { id: "'Exposure by country'" }
@@ -242,7 +242,7 @@
   name: states
   tables: { jobs: { job: text, state: text } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: job-states
     version: 1
     title: { id: "'Jobs'" }
@@ -256,7 +256,7 @@
   name: counts-and-list
   tables: { jobs: { job: text, state: text, minutes: integer } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: job-health
     version: 1
     title: { id: "'Job health'" }
@@ -272,7 +272,7 @@
   name: following-rows
   tables: { orders: { id: text, symbol: text, price: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: order-blotter
     version: 1
     title: { id: "'Orders'" }
@@ -283,7 +283,7 @@
   name: blotter-with-figures
   tables: { orders: { id: text, symbol: text, qty: number, price: number } }
   sutra: |
-    rachana: 1.13
+    rachana: {level}
     sutra: live-orders
     version: 1
     title: { id: "'Live orders'" }

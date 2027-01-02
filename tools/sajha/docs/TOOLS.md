@@ -112,7 +112,7 @@ its state view is read once, as the user; the board says "as of hh:mm:ss, not fo
 `{rows}` (at most 200 rows the agent wrote). Stream refusals: `RGK-190` not on the allow-list, `RGK-191` too many stream tables, `RGK-192` the feed
 has more keys than one answer holds, `RGK-193` the stream could not be read. Refusals come as
 `{"published": false, "error": {code, message, table?}}`: `RGK-170` no passing check for this text · `RGK-171` the Sutra does not
-fit the tables as fetched (with `problems`) · `RGK-172` board unknown, expired or someone else's · `RGK-160`/`161` data tool missing
+fit the tables as fetched (with `problems`) · `RGK-172` board unknown or expired (someone else's is answered the same way) · `RGK-160`/`161` data tool missing
 or failed · `RGK-162` data tool not allowed · `RGK-163` no list of rows at `path` · `RGK-164` too many rows · `RGK-165` origin not
 allowed · `RGK-166` too many tables · `RGK-167` mixed hand-overs. `board: <id>` publishes a new version of an existing board: its
 open pages repaint.
@@ -120,17 +120,22 @@ open pages repaint.
 ## describe_table (read-only)
 
 `{"table": "limit_use", "board": "<id>"?}` answers `{found, name, title, in-words, columns: [{name, type, ref?, distinct?, empty?}], rows?}`.
-With `board` (one of the caller's own that reads the table) it adds the row count and, per column, the number of distinct and of empty values.
+It adds to `describe_data` only counts: `describe_data` gives the names and types of every table, never a row; `describe_table` gives one
+table's names and types and, with `board` (one of the caller's own that reads the table), adds the row count and, per column, the number of distinct and of empty values.
 **Counts only**: no value of any row is answered. An unknown table answers `{found: false, tables: [...]}`. On the Drishti backend the
 columns are Drishti's and no counts are given.
 
 ## update_dashboard (writes a board)
 
+Use it for a change to a board that is already published: it starts from the board's own Sutra (so an editing operation is enough), keeps
+the rows already fetched and checks the result itself. Use `publish_ui` with `board` when you have a new, checked Sutra with its
+`check_token` and want the tables fetched again.
+
 `{"board": "<id>", "operations": [{"op": "set-option", "panel": "limits", "option": "span", "value": 12}]}` changes a published board under
 its own link; its open pages repaint. Give **one** of `sutra` (the whole new text) or `operations` (the compiler's editing operations,
 applied in order), and or `tables` (new sources, as `publish_ui` takes them; omitted, the rows already fetched are kept) or `title`. The
 result is checked like a publish, and a refusal changes nothing. The answer holds the new `sutra`, so a later edit starts from it.
-Refusals: `RGK-171` the result does not pass the check (with `problems`) · `RGK-172` board unknown, expired, someone else's or being
+Refusals: `RGK-171` the result does not pass the check (with `problems`) · `RGK-172` board unknown or expired (someone else's is answered the same way), or being
 streamed · `RGK-175` nothing to change, or both `sutra` and `operations` · `RGK-176` an operation was refused · `RGK-177` operations are not
 taken for a Drishti board (send a whole new Sutra as `sutra`).
 

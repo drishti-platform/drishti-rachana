@@ -9,6 +9,7 @@ compiler does not accept. Every snippet is also a conformance case (conformance/
 """
 import argparse
 import json
+import re
 import sys
 import textwrap
 from pathlib import Path
@@ -19,7 +20,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "tools" / "docs" / "prompt_kit"
 OUT = ROOT / "spec" / "1" / "ai"
 SUITE = ROOT / "conformance" / "1" / "problem" / "prompt-kit.yaml"
-LEVEL = "1.13"
+# every Sutra writer writes the newest level, taken from the language's own tables
+LEVEL = str(json.loads((ROOT / "spec" / "1" / "rachana.lang.json").read_text(encoding="utf-8"))["language"])
+TODAY = "2027-01-01"                            # the prompt's catalogue dates: when it was first written
+COLUMN_KEYS = ["label", "bind", "fmt", "tone", "total", "sub", "link", "bar", "heat", "icon"]      # the ones worth a model's tokens
 PROMPT = ROOT / "tools" / "sajha" / "prompts" / "dashboard.json"
 
 USUAL = ["sum", "count", "avg", "min", "max", "median", "first", "last", "sort", "map", "take", "group", "unique", "abs", "round",
@@ -27,7 +31,7 @@ USUAL = ["sum", "count", "avg", "min", "max", "median", "first", "last", "sort",
 
 FIXES = [
     ("RCH-2008", "a key or kind newer than the `rachana:` level", "raise `rachana:` to the level named"),
-    ("RCH-2009", "the level is newer than the compiler", "use the level named"),
+    ("RCH-2009", "a level the compiler does not read", "write a level it reads; do not lower one without need"),
     ("RCH-2010", "a required key is missing", "add it (`version: 1`, `rows`, `value`...)"),
     ("RCH-2011", "an unknown key", "use the name in `expected`; spell keys as the card does"),
     ("RCH-2012", "a value of the wrong shape", "a list takes `[ {...} ]`, not a single mapping"),
@@ -41,7 +45,6 @@ FIXES = [
     ("RCH-2049", "an old spelling", "use the new one named"),
     ("RCH-2071", "a column the table does not have", "copy the column name exactly"),
     ("RCH-2101", "a bad expression", "`==` not `=`, lower-case `and`/`or`/`not`, balanced brackets, quote the expression"),
-    ("RCH-2102", "a value of the wrong type", "check the column's type"),
     ("RCH-2114", "an unknown fragment", "take the name from the search"),
     ("RCH-2141", "a link or action the Sutra may not write", "use a column's `ref`"),
     ("RGK-111", "a table that was not offered", "use only the tables described"),
@@ -62,11 +65,17 @@ Do not invent tables, columns, functions or links. Links come only from a column
 """
 
 
+def examples_of():
+    """The reviewed examples, each at the newest level (`{level}` in examples.yaml)."""
+    found = yaml.safe_load((SOURCES / "examples.yaml").read_text(encoding="utf-8"))
+    return [{**e, "sutra": e["sutra"].replace("{level}", LEVEL)} for e in found]
+
+
 def load():
     lang = json.loads((ROOT / "spec" / "1" / "rachana.lang.json").read_text(encoding="utf-8"))
     funcs = yaml.safe_load((ROOT / "spec" / "1" / "functions.yaml").read_text(encoding="utf-8"))["core"]
     kinds = yaml.safe_load((SOURCES / "kinds.yaml").read_text(encoding="utf-8"))
-    examples = yaml.safe_load((SOURCES / "examples.yaml").read_text(encoding="utf-8"))
+    examples = examples_of()
     core = {p["name"]: p for p in lang["panelKinds"] if p["profile"] == "core"}
     if set(core) != set(kinds):
         sys.exit(f"kinds.yaml and the language differ: missing {sorted(set(core) - set(kinds))}, unknown {sorted(set(kinds) - set(core))}")
@@ -79,13 +88,16 @@ def grammar_card(lang, funcs, core):
     if unknown:
         sys.exit(f"USUAL names functions the language does not have: {unknown}")
     keys = {k: [x["name"] for x in v if x["profile"] == "core"] for k, v in lang["keys"].items()}
+    unknown = [k for k in COLUMN_KEYS if k not in keys["column"]]
+    if unknown:
+        sys.exit(f"COLUMN_KEYS names keys a column does not have: {unknown}")
     names = [f["name"] for f in lang["formats"]]
     return "\n".join([
         f"# Rachana grammar card (level {LEVEL})", "",
         "A Sutra is YAML. Required: `rachana: " + LEVEL + "`, `sutra: a-name`, `version: 1`, `title: { id: \"'Text'\" }`, `panels: [ ... ]`.",
         "Other top-level keys: " + ", ".join(k for k in keys["sutra"] if k not in ("rachana", "sutra", "version", "title", "panels")) + ".",
         "Data: `data: { name: { table: name } }`, then read `$.name`. A panel reads `rows:`; inside a row, `@.column`.", "",
-        "Panel keys: id, kind, title, span (1-12), height, show, columns, emits, waits. Column keys: " + ", ".join(keys["column"][:8]) + ".", "",
+        "Panel keys: id, kind, title, span (1-12), height, show, columns, emits, waits. Column keys: " + ", ".join(COLUMN_KEYS) + ".", "",
         "## Panel kinds (required keys)", "",
         "; ".join(f"{k}({', '.join(core[k]['required'])})" if core[k]["required"] else k for k in sorted(core)), "",
         "## Controls", "", ", ".join(c["name"] for c in lang["controlKinds"]) + ". A control's value is `args.id`.", "",
@@ -119,7 +131,16 @@ def kind_card(name, kind, spec):
             f"```yaml\n- {kind['panel']}\n```\n\nMistake: {kind['mistake']}\n")
 
 
-def fix_guide():
+def known_codes(lang):
+    """The codes that exist: the compiler's (rachana.lang.json) and the GenUI kit's (written in its sources)."""
+    kit = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "tools" / "sajha" / "drishti_rachana_genui").rglob("*.py"))
+    return {c["code"] for c in lang["codes"] + lang["bundleCodes"]} | set(re.findall(r"\bRGK-\d{3}\b", kit))
+
+
+def fix_guide(lang):
+    unknown = [c for c, _, _ in FIXES if c not in known_codes(lang)]
+    if unknown:
+        sys.exit(f"FIXES names codes that do not exist: {unknown}")
     lines = ["# Fixing a problem", "",
              "Each problem has `code`, `message`, `range` (line, column), `expected` (valid names, nearest first) and sometimes `fix`:",
              "a ready edit; apply it (from the last to the first) and check again. Change only what is named. The usual repairs, chosen from",
@@ -163,13 +184,13 @@ def prompt(card):
                        "prompt_template": template, "arguments": [{"name": "question", "description": "What the user wants to see",
                                                                     "required": True}],
                        "metadata": {"category": "Generative UI", "tags": ["rachana", "genui", "dashboard"], "author": "Ashutosh Sinha",
-                                    "version": LEVEL, "created_at": "2026-01-01", "updated_at": "2026-01-01"}}, indent=2) + "\n"
+                                    "version": LEVEL, "created_at": TODAY, "updated_at": TODAY}}, indent=2) + "\n"
 
 
 def render():
     lang, funcs, kinds, examples, core = load()
     files = {OUT / "grammar-card.md": grammar_card(lang, funcs, core), OUT / "functions.md": functions_card(lang, funcs),
-             OUT / "system.md": SYSTEM, OUT / "fix-guide.md": fix_guide(), SUITE: suite(kinds, examples)}
+             OUT / "system.md": SYSTEM, OUT / "fix-guide.md": fix_guide(lang), SUITE: suite(kinds, examples)}
     files[PROMPT] = prompt(files[OUT / "grammar-card.md"])
     for name, k in kinds.items():
         files[OUT / "kinds" / f"{name}.md"] = kind_card(name, k, core[name])
