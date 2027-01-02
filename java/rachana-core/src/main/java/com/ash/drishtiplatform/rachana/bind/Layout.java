@@ -9,6 +9,7 @@ import java.util.Map;
 /** The layout a view binds with: its label, whether the host inferred it, and the per-panel explanations of an inference. */
 public record Layout(String label, boolean inferred, Map<String, String> explanations) {
 
+    /** No explanations when null. */
     public Layout {
         explanations = explanations == null ? Map.of() : explanations;
     }

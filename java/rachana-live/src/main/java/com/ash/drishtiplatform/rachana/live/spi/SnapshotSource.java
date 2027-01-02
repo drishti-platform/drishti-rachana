@@ -17,8 +17,16 @@ import java.util.function.Consumer;
 public interface SnapshotSource {
 
     /** How a source is read: whole into memory, by columns with rows fetched by key, or paged by the source itself. */
-    enum Tier { WHOLE, COLUMNS, QUERY }
+    enum Tier {
+        /** The source answers the whole table only. */
+        WHOLE,
+        /** The source can leave columns out. */
+        COLUMNS,
+        /** The source filters, sorts and pages itself. */
+        QUERY
+    }
 
+    /** How much of the table a snapshot read can be narrowed to. */
     Tier tier();
 
     /** The source's data version (a new one drops the engine's indexes); null when it cannot say (indexes are read again after a while). */

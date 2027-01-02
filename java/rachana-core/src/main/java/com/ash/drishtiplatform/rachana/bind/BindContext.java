@@ -47,6 +47,7 @@ public record BindContext(
         this(doc, layout, eval, linked, pending, denied, maps, host, null);
     }
 
+    /** Fills what was left out: no datasets, the written layout, no linked rows. */
     public BindContext {
         datasets = datasets == null ? new java.util.LinkedHashMap<>() : datasets;
         layout = layout == null ? Layout.written(null) : layout;
@@ -68,6 +69,7 @@ public record BindContext(
         return level != null && com.ash.drishtiplatform.rachana.model.PanelKind.compareLevels(level, minimum) >= 0;
     }
 
+    /** A context over one record with nothing linked. */
     public static BindContext of(Entity doc, Layout layout, EvalContext eval) {
         return new BindContext(doc, layout, eval, null, null, null, null, null);
     }

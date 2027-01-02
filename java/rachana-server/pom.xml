@@ -76,6 +76,22 @@
         </configuration>
       </plugin>
       <!-- `java -jar rachana-server-<version>-all.jar`: one runnable jar with its dependencies (Arrow's need java.nio opened: Add-Opens). -->
+      <!-- The jars the server's sources compile against, for rachana-compat's DocCommentsTest. -->
+      <plugin>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.8.1</version>
+        <executions>
+          <execution>
+            <id>runtime-classpath</id>
+            <phase>package</phase>
+            <goals><goal>build-classpath</goal></goals>
+            <configuration>
+              <outputFile>${project.build.directory}/runtime-classpath.txt</outputFile>
+              <includeScope>runtime</includeScope>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <plugin>
         <artifactId>maven-shade-plugin</artifactId>
         <version>3.6.0</version>

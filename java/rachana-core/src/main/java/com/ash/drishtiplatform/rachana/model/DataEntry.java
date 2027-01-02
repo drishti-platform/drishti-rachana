@@ -61,8 +61,18 @@ public record DataEntry(String name, Form form, String table, String url, String
     public static final String KEY = "data";
 
     /** Where an entry's value comes from: exactly one per entry. */
-    public enum Form { TABLE, URL, ROWS, RECORD }
+    public enum Form {
+        /** A host table. */
+        TABLE,
+        /** An address read whole. */
+        URL,
+        /** Rows written in the Sutra. */
+        ROWS,
+        /** One record written in the Sutra. */
+        RECORD
+    }
 
+    /** Copies the rows and key; no declared fields when null. */
     public DataEntry {
         rows = rows == null ? null : List.copyOf(rows);
         key = key == null ? List.of() : List.copyOf(key);

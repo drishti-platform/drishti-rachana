@@ -15,6 +15,7 @@ public final class YamlSyntaxException extends RuntimeException {
     private final int line;
     private final int column;
 
+    /** The error at a 1-based line and column; no stack trace is kept. */
     public YamlSyntaxException(String message, int line, int column) {
         super(message, null, false, false);
         this.line = line;

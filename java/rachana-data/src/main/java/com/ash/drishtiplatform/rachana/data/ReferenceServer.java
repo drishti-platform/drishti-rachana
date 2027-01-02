@@ -48,6 +48,7 @@ public final class ReferenceServer implements AutoCloseable {
     /** One bridge channel of the test adapter and the messages it pushed. */
     private record Channel(ProtocolHost.Bridge bridge, List<Map<String, Object>> out) {}
 
+    /** Starts on {@code port} (0: any free one) with the protocol under {@code base} and files from {@code statics}. */
     public ReferenceServer(int port, String base, Path statics) throws IOException {
         this.base = base == null || base.equals("/") ? "" : base.endsWith("/") ? base.substring(0, base.length() - 1) : base;
         this.statics = statics;
@@ -59,10 +60,12 @@ public final class ReferenceServer implements AutoCloseable {
         server.start();
     }
 
+    /** The in-memory host behind the server. */
     public MemoryHost host() {
         return host;
     }
 
+    /** The port the server listens on. */
     public int port() {
         return server.getAddress().getPort();
     }
@@ -234,6 +237,7 @@ public final class ReferenceServer implements AutoCloseable {
         ProtocolHttp.json(x, status, body);
     }
 
+    /** Runs the reference server until the process is stopped. */
     @SuppressWarnings("unchecked")
     public static void main(String[] args) throws Exception {
         int port = 0;

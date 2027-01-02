@@ -18,6 +18,7 @@ public record ElLimits(int maxDepth, int maxLength) {
     /** {@code rachana.max-expression-depth} and {@code rachana.max-expression-length} defaults ({@link com.ash.drishtiplatform.rachana.RachanaOptions}). */
     public static final ElLimits DEFAULTS = new ElLimits(200, 10_000);
 
+    /** Both limits are at least 1. */
     public ElLimits {
         if (maxDepth < 1 || maxLength < 1) {
             throw new IllegalArgumentException("expression limits must be positive: depth " + maxDepth + ", length " + maxLength);

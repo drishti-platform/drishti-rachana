@@ -85,10 +85,12 @@ public final class Values {
         return Node.masked();
     }
 
+    /** Whether the value is empty. */
     public static boolean isNull(Object v) {
         return simplify(v) == null;
     }
 
+    /** The value as a number; NaN when it does not read as one. */
     public static double number(Object v) {
         Object s = simplify(v);
         if (s instanceof Number n) {
@@ -137,10 +139,12 @@ public final class Values {
         return true;
     }
 
+    /** Whether the value is a number, not merely number-like text. */
     public static boolean isNumber(Object v) {
         return simplify(v) instanceof Number;
     }
 
+    /** The value as text, as a template prints it; empty for an empty value. */
     public static String text(Object v) {
         Object s = simplify(v);
         if (s == null) {
@@ -167,6 +171,7 @@ public final class Values {
         return s.toString();
     }
 
+    /** Whether a condition holds: false for empty, masked, false, zero and empty text. */
     public static boolean truthy(Object v) {
         Object s = simplify(v);
         if (s == null || masked(s)) {
@@ -192,6 +197,7 @@ public final class Values {
         return d == CoreMath.rint(d) && Math.abs(d) < 1e15 && !Double.isInfinite(d) ? (Number) CoreMath.toLong(d) : (Number) d;
     }
 
+    /** Equality as {@code ==} decides it. */
     public static boolean equal(Object a, Object b) {
         Object x = simplify(a);
         Object y = simplify(b);

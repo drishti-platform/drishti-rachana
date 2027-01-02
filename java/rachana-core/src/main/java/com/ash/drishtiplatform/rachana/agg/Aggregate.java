@@ -21,6 +21,7 @@ public interface Aggregate<S> {
     /** The function's name ({@code sum}, {@code avg}, {@code median}). */
     String name();
 
+    /** Whether partial states can be merged, are a sketch, or need every value. */
     Kind kind();
 
     /** The number of input columns ({@code count()} has none, {@code wavg(x, w)} two). */
@@ -58,8 +59,10 @@ public interface Aggregate<S> {
         return "no values in the cell";
     }
 
+    /** The partial state as bytes, for {@link #decode}; the layout is the aggregate's own and holds within one release. */
     byte[] encode(S state);
 
+    /** The state {@link #encode} wrote. */
     S decode(byte[] bytes);
 
     /** The bytes a state holds (a cache's weigher). */

@@ -54,11 +54,13 @@ public record Wiring(Source source, List<Emit> emits, String waits, List<Childre
         return emits.stream().anyMatch(e -> trigger.equals(e.on()));
     }
 
+    /** The lists copied; empty when null. */
     public Wiring {
         emits = emits == null ? List.of() : List.copyOf(emits);
         children = children == null ? List.of() : List.copyOf(children);
     }
 
+    /** Whether the panel reads, emits and waits for nothing and has no children. */
     public boolean isNone() {
         return source == null && emits.isEmpty() && waits == null && children.isEmpty();
     }
@@ -91,6 +93,7 @@ public record Wiring(Source source, List<Emit> emits, String waits, List<Childre
         public static final int MAX_LIMIT = 200;
         public static final int MAX_PARAMS = 32;
 
+        /** The parameters copied, in name order. */
         public Source {
             params = params == null ? java.util.Map.of() : java.util.Collections.unmodifiableMap(new java.util.TreeMap<>(params));
         }
@@ -138,6 +141,7 @@ public record Wiring(Source source, List<Emit> emits, String waits, List<Childre
      * expression over the clicked row ({@code @}) with an optional type.
      */
     public record Emit(String name, String on, Map<String, Field> payload) {
+        /** The payload copied, in written order. */
         public Emit {
             payload = payload == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(payload));
         }
@@ -151,6 +155,7 @@ public record Wiring(Source source, List<Emit> emits, String waits, List<Childre
      * {@code source} (each panel may name its own instead), waiting with {@code waits}.
      */
     public record Children(String place, String show, Source source, String waits, List<Panel> panels) {
+        /** The panels copied; empty when null. */
         public Children {
             panels = panels == null ? List.of() : List.copyOf(panels);
         }

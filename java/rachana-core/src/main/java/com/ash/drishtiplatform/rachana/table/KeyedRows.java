@@ -29,6 +29,7 @@ public final class KeyedRows {
     private final Map<String, Integer> index = new LinkedHashMap<>();
 
     /**
+     * Rows of one table held current by their key.
      * @param key the key columns, in key order (empty: rows can only be reset or appended)
      * @param window the newest rows kept for an appending table, 0 for none
      */
@@ -38,6 +39,7 @@ public final class KeyedRows {
         reset(initial);
     }
 
+    /** The key columns, in key order; empty for an appending table. */
     public List<String> key() {
         return key;
     }

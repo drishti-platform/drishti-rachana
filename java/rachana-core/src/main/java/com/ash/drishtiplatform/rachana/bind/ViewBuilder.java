@@ -105,6 +105,7 @@ public final class ViewBuilder {
          */
         public record Linked(Map<EntityRef, Entity> entities, Set<EntityRef> pending, Set<EntityRef> refused) {
 
+            /** The linked records of a view: those read, those still to be fetched and those refused; null means none. */
             public Linked {
                 entities = entities == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(entities));
                 pending = pending == null ? Set.of() : java.util.Collections.unmodifiableSet(new LinkedHashSet<>(pending));
@@ -168,6 +169,7 @@ public final class ViewBuilder {
          */
         public record Reading(String position, boolean historical) {}
 
+        /** Left null: the written layout, the latest data and no masking. */
         public Request {
             layout = layout == null ? Layout.written(sutra == null ? null : sutra.name()) : layout;
             asOf = asOf == null ? AsOf.LATEST : asOf;
@@ -187,10 +189,12 @@ public final class ViewBuilder {
             this(doc, sutra, layout, asOf, viewer, values, host, null);
         }
 
+        /** A request for the latest data with the Sutra's written layout and no masking. */
         public static Request of(Entity doc, Sutra sutra) {
             return new Request(doc, sutra, null, null, null, null, null);
         }
 
+        /** This request with other control values. */
         public Request withValues(ControlValues next) {
             return new Request(doc, sutra, layout, asOf, viewer, next, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
@@ -200,6 +204,7 @@ public final class ViewBuilder {
             return new Request(doc, sutra, layout, asOf, viewer, values, host, next, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
 
+        /** This request as of another date or knowledge time. */
         public Request withAsOf(AsOf next) {
             return new Request(doc, sutra, layout, next, viewer, values, host, state, reading, painter, args, chrome, overlay, brand, linked, flows, event);
         }
@@ -233,6 +238,7 @@ public final class ViewBuilder {
     private final BindRunner binds;
     private final boolean design;
 
+    /** A builder without a clock for live figures; {@code budget} bounds the time one view may spend reading tables. */
     public ViewBuilder(ElCompiler el, Formats formats, Binder binder, TableProvider tables, BusinessDays dates, Duration budget) {
         this(el, formats, binder, tables, dates, budget, null);
     }
@@ -314,6 +320,7 @@ public final class ViewBuilder {
         return wire;
     }
 
+    /** The view of a record under a Sutra. A panel that fails says so in itself; the rest of the page is built. */
     public ViewModel build(Request r) {
         return com.ash.drishtiplatform.rachana.el.Declarations.within(r.sutra().declarations(), () -> built(r));   // level 1.2: its let and functions
     }

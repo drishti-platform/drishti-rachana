@@ -13,10 +13,12 @@ public final class SourceFailures {
 
     private final Map<String, String> bySource = new ConcurrentHashMap<>();
 
+    /** Records why a source gave nothing; the first reason of a source stays. */
     public void add(String source, String reason) {
         bySource.putIfAbsent(source == null ? "a source" : source, reason == null ? "failed" : reason);
     }
 
+    /** Whether every source answered. */
     public boolean isEmpty() {
         return bySource.isEmpty();
     }

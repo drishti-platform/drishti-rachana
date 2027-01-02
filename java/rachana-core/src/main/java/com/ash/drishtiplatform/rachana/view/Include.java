@@ -18,6 +18,7 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE, ElementType.FIELD, ElementType.METHOD, ElementType.PARAMETER, ElementType.RECORD_COMPONENT})
 public @interface Include {
 
+    /** Which values are left out of the JSON. */
     Rule value();
 
     /** Which values are left out. */

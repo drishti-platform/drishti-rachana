@@ -20,6 +20,7 @@ import java.util.Map;
 public record Change(String id, String table, String op, List<Object> key, Object basedOn, Map<String, Object> set, Map<String, Object> from,
         String reason, String by, Instant at) {
 
+    /** Copies the key and values; none when null. */
     public Change {
         key = key == null ? List.of() : java.util.Collections.unmodifiableList(new ArrayList<>(key));
         set = set == null ? Map.of() : java.util.Collections.unmodifiableMap(new LinkedHashMap<>(set));

@@ -15,10 +15,12 @@ from typing import Any, Callable, Optional
 
 
 def key_text(row: dict, key: list[str]) -> str:
+    """The text a row's key is matched by."""
     return json.dumps([str(row.get(k)) for k in key])
 
 
 def removed_key_text(k: Any) -> str:
+    """The same text for a key named in a removal."""
     return json.dumps([str(x) for x in (k if isinstance(k, (list, tuple)) else [k])])
 
 
@@ -72,6 +74,7 @@ def merge(table: str, key: list[str], patches: list[dict]) -> dict:
 
 
 class Subscription:
+    """One subscriber of a table: filtered by match, patches gathered for every_ms before they are sent."""
     def __init__(self, table: str, key: list[str], match: Optional[Callable[[dict], bool]], every_ms: int, recovered: bool,
                  sink: Callable[[dict], None]) -> None:
         self.table, self.key, self.match = table, key, match
@@ -130,6 +133,7 @@ class Subscription:
             self.sink(merged)
 
     def close(self) -> None:
+        """Stops the subscription."""
         self.closed = True
         self.on_close()
 

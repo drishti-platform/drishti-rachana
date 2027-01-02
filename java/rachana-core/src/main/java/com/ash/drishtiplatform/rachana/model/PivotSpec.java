@@ -52,7 +52,12 @@ public record PivotSpec(List<Field> fields, boolean explicit, List<String> rows,
     public record Filter(String field, List<String> values, Object min, Object max) {}
 
     /** Where a spec comes from: a panel (fields are paths over the row, or expressions) or a kind (document paths only). */
-    public enum Mode { PANEL, KIND }
+    public enum Mode {
+        /** Over a panel's rows. */
+        PANEL,
+        /** Over the documents of a kind. */
+        KIND
+    }
 
     /** A parsed spec ({@code null} when the option is {@code false}) and every problem found. */
     public record Parsed(PivotSpec spec, List<String> problems) {}
@@ -71,6 +76,7 @@ public record PivotSpec(List<Field> fields, boolean explicit, List<String> rows,
     private static final Pattern NAME = Pattern.compile("[A-Za-z_][A-Za-z0-9_.-]{0,63}");
     private static final Pattern ROW_PATH = Pattern.compile("@\\.(" + PATH.pattern() + ")");
 
+    /** Copies the lists. */
     public PivotSpec {
         fields = List.copyOf(fields);
         rows = List.copyOf(rows);

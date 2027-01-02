@@ -23,8 +23,16 @@ import java.util.Locale;
  * </ul>
  */
 public enum Scope {
-    ROW, RULE, AGGREGATE, CONTEXT;
+    /** An expression over one row. */
+    ROW,
+    /** A rule that judges a value or a row. */
+    RULE,
+    /** An expression that reduces many rows to one value. */
+    AGGREGATE,
+    /** An expression over the page's context, outside any row. */
+    CONTEXT;
 
+    /** The lower-case name used in the catalogue. */
     public String word() {
         return CoreText.lower(name());
     }

@@ -29,6 +29,7 @@ public interface TableRows {
     final class Refused extends RuntimeException {
         private static final long serialVersionUID = 1L;
 
+        /** The reason the rows are refused. */
         public Refused(String message) {
             super(message);
         }

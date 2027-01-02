@@ -93,6 +93,7 @@ public final class CheckCode {
      * when the bundle interacts or was refused). One answer for every host: a Drishti server on the JVM and the tools bundle both read it here.
      */
     public record Report(boolean ok, String hash, List<Problem> problems, Map<String, Object> facts, String declaration, String ladder) {
+        /** The lists and maps are copied and unmodifiable. */
         public Report {
             problems = List.copyOf(problems);
             facts = Collections.unmodifiableMap(new LinkedHashMap<>(facts));

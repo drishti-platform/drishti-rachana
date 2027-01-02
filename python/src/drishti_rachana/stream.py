@@ -99,9 +99,11 @@ class StreamAssembler:
         return self._call("view", {"id": self._id})
 
     def streamed_view(self) -> dict[str, Any]:
+        """The part of the view that is still streaming."""
         return self.view()["streamed"]
 
     def assembled(self) -> str:
+        """The Sutra text assembled from the panels received so far."""
         return self.view()["assembled"]
 
     def close(self) -> None:

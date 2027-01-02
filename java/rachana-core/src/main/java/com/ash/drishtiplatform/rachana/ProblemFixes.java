@@ -285,7 +285,7 @@ public final class ProblemFixes {
             String token = u.group(1);
             int pos = Integer.parseInt(u.group(2));
             if (pos + token.length() <= text.length() && text.startsWith(token, pos)) {
-                String good = token.equals("=") ? "==" : Set.of("AND", "OR", "NOT", "And", "Or", "Not").contains(token)
+                String good = token.equals("=") ? "==" : com.ash.drishtiplatform.rachana.model.Ordered.set("AND", "OR", "NOT", "And", "Or", "Not").contains(token)
                         ? token.toLowerCase(Locale.ROOT) : null;
                 if (good != null) {
                     out.add(new Fix(0, at + pos, at + pos + token.length(), good));

@@ -125,6 +125,7 @@ public final class RachanaServer implements AutoCloseable {
         return "http://" + host + ":" + port();
     }
 
+    /** The port the server listens on. */
     public int port() {
         return server.getAddress().getPort();
     }

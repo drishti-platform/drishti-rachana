@@ -29,6 +29,7 @@ IN_LIST = 10000             # PROTOCOL 13
 
 @dataclass
 class TableLimits:
+    """A table's limits: page size, time, groups and rows."""
     pageRows: int = PAGE_ROWS
     queryMs: int = QUERY_MS
     groups: int = GROUPS
@@ -54,6 +55,7 @@ class TableLimits:
         return out
 
     def report(self, kind: str) -> dict:
+        """The limits as the schema reports them, by the kind of source."""
         d: dict[str, Any] = {"pageRows": self.pageRows, "queryMs": self.queryMs, "filterDepth": FILTER_DEPTH, "inList": IN_LIST}
         if kind == "sql":
             d["groups"] = self.groups
@@ -71,6 +73,7 @@ class Rate:
         self.lock = threading.Lock()
 
     def take(self, who: str) -> None:
+        """Counts one request of a caller; raises ProtocolError past the per-second rate."""
         if self.per_second <= 0:
             return
         now = self.clock()
@@ -89,9 +92,11 @@ class Rate:
 
 
 def too_slow(table: str, ms: int) -> ProtocolError:
+    """The refusal of a source that did not answer in time."""
     return ProtocolError("rdp.limit.time", f"{table}: the source did not answer within {ms} ms", table=table, retry=True)
 
 
 def too_big(table: str, what: str) -> ProtocolError:
+    """The refusal of an answer over a size limit: it is never cut short silently."""
     return ProtocolError("rdp.limit.rows", f"{table}: {what}; narrow the request (a filter on a declared parameter) - an answer is "
                          "never cut", table=table)

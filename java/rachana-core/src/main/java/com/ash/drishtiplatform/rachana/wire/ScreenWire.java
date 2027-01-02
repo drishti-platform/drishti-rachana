@@ -67,6 +67,7 @@ public final class ScreenWire {
     public record Screen(Sutra sutra, Map<String, SutraWiring.Node> nodes, BindContext ctx, EvalContext rawEval, AsOf asOf,
             Masker viewer, Map<String, Map<String, Selection>> fired, Map<String, Pair> cache) {
 
+        /** Fills what was left out: no masking, nothing fired, an empty cache. */
         public Screen {
             viewer = viewer == null ? Masker.NONE : viewer;
             fired = fired == null ? Map.of() : fired;
@@ -99,10 +100,12 @@ public final class ScreenWire {
      * when the source could not be read (it failed or did not answer in time), so the panel says so instead of drawing its empty text.
      */
     public record Pair(Object seen, Object raw, String denied, Entity.Origin from, ViewModel.PanelCompute failed) {
+        /** A read with no origin. */
         public Pair(Object seen, Object raw, String denied) {
             this(seen, raw, denied, null, null);
         }
 
+        /** A read with no note of its origin's entity. */
         public Pair(Object seen, Object raw, String denied, Entity.Origin from) {
             this(seen, raw, denied, from, null);
         }
@@ -149,6 +152,7 @@ public final class ScreenWire {
     /** The table layer's reads for {@code source: { table }} (the server sets it once; none: every table source says so). */
     private volatile TableRows tables = TableRows.NONE;
 
+    /** A wire that hands a screen its record as read. */
     public ScreenWire(TableProvider router, Binder binder, ElCompiler el, Duration budget) {
         this(router, binder, el, budget, (d, at) -> d);
     }

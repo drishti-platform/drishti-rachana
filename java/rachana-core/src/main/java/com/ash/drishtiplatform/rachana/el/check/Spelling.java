@@ -13,7 +13,9 @@ import com.ash.drishtiplatform.rachana.model.Ordered;
  * differ.
  */
 public enum Spelling {
+    /** The spelling of Rachana expressions as Sutras write them. */
     RACHANA("true or false", "!= null", "== null", " = ", "c ? a : b", "x > 0 || x != null", Map.of()),
+    /** The Python-like spelling messages use for a reader of that dialect. */
     DEL("True or False", "is not None", "is None", "=", "a if c else b", "x > 0 or x is not None",
             Ordered.map("starts_with", "startswith", "ends_with", "endswith", "latest", "last", "earliest", "first"));
 

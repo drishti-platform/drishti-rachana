@@ -30,6 +30,7 @@ public final class OpApplier {
     }
 
     /**
+     * Applies editing operations to a Sutra's text, all or none.
      * @param yaml the Sutra text; it may be invalid only when the first operation is a {@link Text} that replaces it
      * @param ops the operations, in order
      */

@@ -25,6 +25,7 @@ package com.ash.drishtiplatform.rachana.bind;
 public record PanelLimits(Integer maxValues, Integer maxPoints, Integer maxNodes, Integer maxEvents, Integer pivotRows,
         Integer pivotColumns, Integer treeDepth, Integer treeRows, Integer mapEntities, Integer mapCacheSeconds, Integer mapBudgetMillis) {
 
+    /** A bound left null or not above zero takes its default. */
     public PanelLimits {
         maxValues = positive(maxValues, 100_000);
         maxPoints = positive(maxPoints, 5_000);

@@ -55,6 +55,7 @@ public final class Analytic {
 
     /** The most pages a Sutra holds, and the most entries a well holds. */
     public static final int MAX_PAGES = 30;
+    /** The most fields one well of an analytic panel holds. */
     public static final int MAX_WELL = 12;
 
     /** Every well name. */
@@ -86,6 +87,7 @@ public final class Analytic {
 
     /** The selection modes of a document, and how a mark on one panel reaches another. */
     public static final List<String> SELECTIONS = List.of("single", "crossfilter");
+    /** What a click on an analytic panel does to the others: {@code filter} leaves rows out, {@code highlight} marks them, {@code none} does nothing. */
     public static final List<String> INTERACTIONS = List.of("filter", "highlight", "none");
 
     /** The layouts of a page. */

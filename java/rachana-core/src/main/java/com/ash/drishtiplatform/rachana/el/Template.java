@@ -55,6 +55,7 @@ public final class Template {
         return -1;
     }
 
+    /** The text with every {@code ${...}} part evaluated over the context. */
     public String render(EvalContext c) {
         if (parts.size() == 1 && parts.get(0) instanceof String s) {
             return s;
@@ -105,6 +106,7 @@ public final class Template {
         return parts.stream().filter(Expr.class::isInstance).map(Expr.class::cast).toList();
     }
 
+    /** Gives the sink every data path the expressions read. */
     public void paths(Consumer<String> sink) {
         parts.stream().filter(Expr.class::isInstance).map(Expr.class::cast).forEach(e -> e.paths(sink));
     }

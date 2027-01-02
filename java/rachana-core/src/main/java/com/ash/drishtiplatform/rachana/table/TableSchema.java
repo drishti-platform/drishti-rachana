@@ -63,6 +63,7 @@ public record TableSchema(String name, List<Column> columns, List<String> key, S
         }
     }
 
+    /** The lists copied. */
     public TableSchema {
         columns = List.copyOf(columns);
         key = List.copyOf(key);

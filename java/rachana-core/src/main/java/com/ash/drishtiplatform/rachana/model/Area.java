@@ -6,6 +6,8 @@ package com.ash.drishtiplatform.rachana.model;
 
 /** Where a panel sits: the wide main column or the narrow right column. */
 public enum Area {
+    /** The wide flow of the page. */
     MAIN,
+    /** The narrow column at the right. */
     RIGHT
 }

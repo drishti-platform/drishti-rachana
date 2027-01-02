@@ -97,6 +97,7 @@ class Rachana:
         return json.loads(self._ctx.call("rachana.stream", op, json.dumps(request, ensure_ascii=False), timeout_sec=self._timeout))
 
     def version(self) -> str:
+        """The version of the Rachana bundle that answers."""
         return self._ctx.call("rachana.version", timeout_sec=self._timeout)
 
     def levels(self) -> dict[str, Any]:
@@ -161,6 +162,7 @@ class Rachana:
         return out
 
     def format(self, value: Any, format: str | None = None) -> dict[str, Any]:
+        """A value formatted by a format name, as a Sutra's fmt would; the answer holds the text."""
         request: dict[str, Any] = {"value": value}
         if format:
             request["format"] = format

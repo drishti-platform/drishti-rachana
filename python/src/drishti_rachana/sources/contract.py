@@ -52,17 +52,20 @@ class DeclarationError(ValueError):
 
 @dataclass
 class Column:
+    """A declared column; extra holds what the schema shows beside name and type."""
     name: str
     type: str
     mask: Optional[str] = None          # the reason word when the column is masked (PROTOCOL 3.2, 11)
     extra: dict = field(default_factory=dict)     # label, unit, scale, fmt, grain, nullable, hint, ref: passed to the schema as written
 
     def schema(self) -> dict:
+        """The column as the protocol schema shows it."""
         return {"name": self.name, "type": self.type, **self.extra}
 
 
 @dataclass
 class Source:
+    """A declared data source: an SQL database or a REST service."""
     name: str
     kind: str                          # sql | rest
     spec: dict
@@ -72,6 +75,7 @@ class Source:
 
 @dataclass
 class Table:
+    """A declared table of a source, with its columns, key and rules."""
     name: str
     source: str
     columns: list[Column]
@@ -90,11 +94,13 @@ class Table:
     distinct: bool = False
 
     def column(self, name: str) -> Optional[Column]:
+        """The declared column of this name, or None."""
         return next((c for c in self.columns if c.name == name), None)
 
 
 @dataclass
 class Declaration:
+    """Everything a declaration file declares: sources, tables and the words of each masking reason."""
     sources: dict[str, Source]
     tables: dict[str, Table]
     masks: dict[str, str]              # reason word -> words for people (the base document's maskReasons)
@@ -161,6 +167,7 @@ def check_select(text: str) -> str:
 
 
 def check_ident(text: str, what: str) -> list[str]:
+    """The parts of a plain (optionally schema-qualified) name; raises ValueError for anything that could carry SQL."""
     parts = str(text).split(".")
     if not 1 <= len(parts) <= 3 or not all(IDENT.match(p) for p in parts):
         raise ValueError(f"{what} '{text}' is not a plain name (letters, digits, _, $, #; schema.table allowed)")
@@ -192,6 +199,7 @@ def _refs(node: dict) -> list[str]:
 
 
 def read_file(path: Union[str, Path]) -> dict:
+    """A YAML or JSON declaration file as a dict."""
     p = Path(path)
     text = p.read_text(encoding="utf-8")
     if p.suffix.lower() == ".json":

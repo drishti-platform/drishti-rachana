@@ -27,6 +27,7 @@ public record ViewState(Map<String, String> params) {
     /** No state: the Sutra's defaults and no filters. */
     public static final ViewState NONE = new ViewState(Map.of());
 
+    /** The parameters copied and unmodifiable, in the order given. */
     public ViewState {
         params = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(params));
     }
@@ -60,6 +61,7 @@ public record ViewState(Map<String, String> params) {
         return s;
     }
 
+    /** Whether the reader changed nothing. */
     public boolean isEmpty() {
         return params.isEmpty();
     }

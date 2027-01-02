@@ -16,10 +16,12 @@ public record Entity(EntityRef ref, Node data, boolean deleted, Origin origin, O
     /** Which source answered and when it was read (both may be null). */
     public record Origin(String source, Instant fetchedAt) {}
 
+    /** Data left null is a missing node, never a null. */
     public Entity {
         data = data == null ? Node.missing() : data;
     }
 
+    /** An entity with nothing masked and no raw data. */
     public Entity(EntityRef ref, Node data) {
         this(ref, data, false, null, null);
     }

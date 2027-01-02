@@ -40,6 +40,7 @@ import java.util.LinkedHashSet;
 public final class Main {
     private Main() { }
 
+    /** Runs the command line and ends the JVM with {@link #run}'s exit status. */
     public static void main(String[] args) {
         System.exit(run(args));
     }

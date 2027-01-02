@@ -17,16 +17,19 @@ from .subscription import Subscription
 
 
 class Bridge:
+    """One client connection of the socket form of the Data Protocol: answers its messages and pushes its subscriptions' patches."""
     def __init__(self, host: DataHost, push: Callable[[dict], None]) -> None:
         self.host, self.push = host, push
         self.subs: dict[str, Subscription] = {}
 
     def close(self) -> None:
+        """Ends every subscription of the connection."""
         for s in list(self.subs.values()):
             s.close()
         self.subs.clear()
 
     def handle(self, m: dict) -> dict:
+        """Answers one protocol message; patches follow through push. Errors come back as a message, not as an exception."""
         t, out = m.get("t"), {"rdp": 1}
         if t == "hello":
             return {**out, "t": "welcome", "v": 1, "limits": {"pageRows": 10000}}

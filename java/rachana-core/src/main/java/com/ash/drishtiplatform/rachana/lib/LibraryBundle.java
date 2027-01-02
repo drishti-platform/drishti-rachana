@@ -24,6 +24,7 @@ public record LibraryBundle(String name, Map<String, byte[]> files, String sourc
 
     private static final Pattern VERSION = Pattern.compile("(?m)^version:\\s*[\"']?([0-9]+\\.[0-9]+\\.[0-9]+)");
 
+    /** The files copied, in path order, unmodifiable. */
     public LibraryBundle {
         files = Collections.unmodifiableMap(new TreeMap<>(files));
     }

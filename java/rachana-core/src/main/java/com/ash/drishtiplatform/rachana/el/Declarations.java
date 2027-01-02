@@ -36,10 +36,12 @@ public final class Declarations {
      * @param doc its documentation, or null
      */
     public record Function(String name, Map<String, String> params, String body, String returns, String doc) {
+        /** The parameters copied, in written order, and unmodifiable. */
         public Function {
             params = Collections.unmodifiableMap(new LinkedHashMap<>(params));
         }
 
+        /** The parameter names in written order. */
         public List<String> paramNames() {
             return List.copyOf(params.keySet());
         }
@@ -60,6 +62,7 @@ public final class Declarations {
     private final boolean appPage;
 
     /**
+     * The declarations of a Sutra.
      * @param functions the functions by name ({@code share}, {@code treasury.carry})
      * @param lets the {@code let:} values in written order (each may read the ones before it)
      */
@@ -68,6 +71,7 @@ public final class Declarations {
     }
 
     /**
+     * The declarations of a Sutra with its state values.
      * @param functions the functions by name ({@code share}, {@code treasury.carry})
      * @param lets the {@code let:} values in written order (each may read the ones before it)
      * @param states the state values a Sutra holds (SUTRA_EXPANSION S1), id to type ({@code order: text}; a fragment's private state as
@@ -140,10 +144,12 @@ public final class Declarations {
         return level;
     }
 
+    /** The declared functions by name. */
     public Map<String, Function> functions() {
         return functions;
     }
 
+    /** The {@code let:} values by name, in written order. */
     public Map<String, String> lets() {
         return lets;
     }
@@ -158,6 +164,7 @@ public final class Declarations {
         return libraries;
     }
 
+    /** Whether the Sutra declares nothing and is not an application page. */
     public boolean isEmpty() {
         return functions.isEmpty() && lets.isEmpty() && states.isEmpty() && args.isEmpty() && !appPage;
     }

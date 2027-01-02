@@ -51,16 +51,19 @@ public final class FilterTree {
         private final String code;
         private final Map<String, Object> fields;
 
+        /** A filter that is refused, with its code and the fields the answer adds; no stack trace is kept. */
         public Refused(String code, String message, Map<String, Object> fields) {
             super(message, null, false, false);
             this.code = code;
             this.fields = fields == null ? Map.of() : fields;
         }
 
+        /** The problem code. */
         public String code() {
             return code;
         }
 
+        /** What else the answer says about the refusal. */
         public Map<String, Object> fields() {
             return fields;
         }

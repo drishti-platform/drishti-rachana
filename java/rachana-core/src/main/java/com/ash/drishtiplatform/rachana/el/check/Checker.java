@@ -31,10 +31,12 @@ public final class Checker {
 
     /** The outcome: the result's type, the problems, and the functions, fields and measures the expression uses. */
     public record Checked(ElType type, List<Problem> problems, Set<String> functions, Set<String> fields, Set<String> measures) {
+        /** Whether there is no error; warnings are allowed. */
         public boolean ok() {
             return problems.stream().noneMatch(Problem::error);
         }
 
+        /** The first error, if any. */
         public Optional<Problem> firstError() {
             return problems.stream().filter(Problem::error).findFirst();
         }
@@ -78,6 +80,7 @@ public final class Checker {
         return check(Signatures.get(), tree, spans, text, scope, fields, spelling);
     }
 
+    /** Types a compiled expression against the function catalogue and the names its scope has. */
     public static Checked check(Signatures catalog, Expr tree, Map<Expr, int[]> spans, String text, Scope scope, Fields fields,
             Spelling spelling) {
         // the stack guard: a starved host thread checks again on one with the stack the depth bound needs (each attempt a fresh checker)

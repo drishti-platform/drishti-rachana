@@ -17,6 +17,7 @@ public final class Emptiness {
     private Emptiness() {
     }
 
+    /** Whether a panel's data has nothing to show. */
     public static boolean of(PanelData d) {
         return switch (d) {
             case null -> true;

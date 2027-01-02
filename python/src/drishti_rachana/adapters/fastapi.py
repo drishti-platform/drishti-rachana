@@ -34,6 +34,7 @@ from ._common import SUFFIX, SutraFolder, index_page, rows_of, start_async_live,
 
 
 class RachanaRouter(APIRouter):
+    """A FastAPI router that serves a folder of Sutras and their tables over the Data Protocol."""
     def __init__(self, sutras: Union[str, Path, None] = None) -> None:
         super().__init__()
         self.host = DataHost()
@@ -56,12 +57,14 @@ class RachanaRouter(APIRouter):
         return deco
 
     def live(self, name: str) -> Callable:
+        """Decorator: registers an async source of live patches for the named table."""
         def deco(fn: Callable) -> Callable:
             self.host.set_live(name, start_async_live(fn))
             return fn
         return deco
 
     def mount(self, path: Union[str, Path]) -> None:
+        """Also serves the Sutras of another folder."""
         self.folder.mount(path)
 
     def _index(self, request: Request):

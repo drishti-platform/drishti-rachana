@@ -22,6 +22,7 @@ public final class PanelKeys {
 
     /** Where a panel with wells keeps its {@code sort} and {@code limit}: apart from the options Core's panels read under those names. */
     public static final String QUERY_SORT = "wells-sort";
+    /** The key under which a wells query states its row limit. */
     public static final String QUERY_LIMIT = "wells-limit";
 
     private PanelKeys() {}

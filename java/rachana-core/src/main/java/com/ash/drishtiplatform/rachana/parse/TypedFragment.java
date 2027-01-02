@@ -81,6 +81,7 @@ public final class TypedFragment {
             "budget", "examples", "state", "outputs");
     /** The most parameters and slots a fragment declares (DESIGN.md (libraries) 18). */
     public static final int MAX_PARAMS = 40;
+    /** The most slots a fragment declares. */
     public static final int MAX_SLOTS = 8;
 
     private static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{0,39}");

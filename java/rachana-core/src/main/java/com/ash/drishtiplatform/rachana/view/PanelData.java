@@ -85,19 +85,23 @@ public sealed interface PanelData {
             return new Table(columns, numeric, rows, total, more, search, pivot, expand, levels, root, emptyLabel, nextCaption, nextRowActions);
         }
 
+        /** A table with no row actions, caption or footer extras. */
         public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search,
                 java.util.Map<String, Object> pivot, Integer expand) {
             this(columns, numeric, rows, total, more, search, pivot, expand, null, null, null);
         }
 
+        /** A searchable table with no pivot and nothing to expand. */
         public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more) {
             this(columns, numeric, rows, total, more, true, null, null);
         }
 
+        /** A table with no pivot and nothing to expand. */
         public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search) {
             this(columns, numeric, rows, total, more, search, null, null);
         }
 
+        /** A table with nothing to expand. */
         public Table(List<String> columns, List<Boolean> numeric, List<Row> rows, Row total, String more, boolean search,
                 java.util.Map<String, Object> pivot) {
             this(columns, numeric, rows, total, more, search, pivot, null);
@@ -105,6 +109,7 @@ public sealed interface PanelData {
     }
 
     /**
+     * One row of a table.
      * @param cells one per column
      * @param highlight draw this row highlighted
      * @param path document path of the row, for live patches
@@ -169,14 +174,17 @@ public sealed interface PanelData {
             this(cells, highlight, path, children, pick, crumb, kidsTotal, null);
         }
 
+        /** A row with no extras beyond its children and pick value. */
         public Row(List<Cell> cells, boolean highlight, String path, List<Row> children, String pick) {
             this(cells, highlight, path, children, pick, null, null);
         }
 
+        /** A row with no pick value. */
         public Row(List<Cell> cells, boolean highlight, String path, List<Row> children) {
             this(cells, highlight, path, children, null);
         }
 
+        /** A row without children. */
         public Row(List<Cell> cells, boolean highlight, String path) {
             this(cells, highlight, path, null, null);
         }
@@ -200,6 +208,7 @@ public sealed interface PanelData {
     record Tabs(String layout, List<Tab> tabs) implements PanelData {}
 
     /**
+     * One tab of a tabs panel.
      * @param title the tab's heading
      * @param fields the tab's own fields (the tabs panel's {@code body})
      * @param panels the panels inside the tab ({@code panels:}), bound with {@code @} the tab's element; absent without any
@@ -207,6 +216,7 @@ public sealed interface PanelData {
     record Tab(String title, List<Cell> fields, @Include(Include.Rule.NON_EMPTY) List<ViewModel.PanelView> panels,
             @Include(Include.Rule.NON_NULL) String icon) {
 
+        /** No panels inside when null. */
         public Tab {
             panels = panels == null ? List.of() : panels;
         }
@@ -216,6 +226,7 @@ public sealed interface PanelData {
             this(title, fields, panels, null);
         }
 
+        /** A tab with fields only. */
         public Tab(String title, List<Cell> fields) {
             this(title, fields, List.of());
         }
@@ -252,6 +263,7 @@ public sealed interface PanelData {
         }
 
 
+        /** A chart with no extra layers. */
         public Chart(List<String> x, List<Series> series, String mark, String markText, Double limit, String limitLabel, LinkView source, String unit) {
             this(x, series, mark, markText, limit, limitLabel, source, unit, null);
         }
@@ -263,6 +275,7 @@ public sealed interface PanelData {
         }
     }
 
+    /** One line or area of a chart, one value per {@code x}. */
     record Series(String label, List<Double> values, String tone, @Include(Include.Rule.NON_NULL) String mark,
             @Include(Include.Rule.NON_NULL) String axis, @Include(Include.Rule.NON_EMPTY) List<String> ev) {
 
@@ -282,11 +295,13 @@ public sealed interface PanelData {
     @Include(Include.Rule.NON_NULL)
     record Bars(List<Bar> bars, String shape, String total) implements PanelData {
 
+        /** Bars with no title column or footer. */
         public Bars(List<Bar> bars) {
             this(bars, null, null);
         }
     }
 
+    /** One horizontal bar. */
     record Bar(String label, double value, String text, String tone, @Include(Include.Rule.NON_NULL) String ev,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> set,
             @Include(Include.Rule.NON_EMPTY) Map<String, Object> on) {
@@ -316,6 +331,7 @@ public sealed interface PanelData {
     record Links(List<LinkItem> links) implements PanelData {}
 
     /**
+     * A link from the record to another, as a links panel shows it.
      * @param label {@code Netting set}
      * @param text the target id or name
      * @param link the target
@@ -337,6 +353,7 @@ public sealed interface PanelData {
     record Surface(List<String> x, List<String> y, List<List<Double>> z, Double min, Double max, String fmt, String unit, String view,
             List<List<String>> ev, List<List<Map<String, Object>>> set, List<List<Map<String, Object>>> on) implements PanelData {
 
+        /** A surface without labels for its axes. */
         public Surface(List<String> x, List<String> y, List<List<Double>> z, Double min, Double max, String fmt, String unit, String view) {
             this(x, y, z, min, max, fmt, unit, view, null, null, null);
         }
@@ -512,6 +529,7 @@ public sealed interface PanelData {
     record Waterfall(List<Step> steps, String unit) implements PanelData {}
 
     /**
+     * One step of a waterfall.
      * @param label {@code Carry}
      * @param value the signed contribution, or the level of a total
      * @param from where the bar starts (the running total before a contribution, zero for a total)
@@ -651,6 +669,7 @@ public sealed interface PanelData {
     record Graph(List<Node> nodes, List<Edge> edges, String layout, int more) implements PanelData {}
 
     /**
+     * One node of a graph.
      * @param id the node's identifier (the entity id when it names one)
      * @param label what the node shows
      * @param group its category (colour and legend)
@@ -660,6 +679,7 @@ public sealed interface PanelData {
     @Include(Include.Rule.NON_NULL)
     record Node(String id, String label, String group, LinkView link, boolean focus) {}
 
+    /** An edge between two nodes of a graph. */
     @Include(Include.Rule.NON_NULL)
     record Edge(String from, String to, String label) {}
 
@@ -676,6 +696,7 @@ public sealed interface PanelData {
     }
 
     /**
+     * One event of a timeline.
      * @param date the date or timestamp as written
      * @param label {@code Confirmed}
      * @param detail a short description, or null
@@ -729,17 +750,20 @@ public sealed interface PanelData {
             int more, List<String> levels, Integer expand, String across, Boolean stepped, String valuesOn, List<String> measures,
             List<List<String>> columnPaths, String subtotalsAt) implements PanelData {
 
+        /** A pivot with no column paths. */
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min, Double max,
                 int more, List<String> levels, Integer expand, String across, Boolean stepped, String valuesOn, List<String> measures,
                 List<List<String>> columnPaths) {
             this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, stepped, valuesOn, measures, columnPaths, null);
         }
 
+        /** A pivot with one measure, not stepped. */
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
                 Double max, int more, List<String> levels, Integer expand, String across) {
             this(by, columns, rows, totals, agg, heat, min, max, more, levels, expand, across, null, null, null, null, null);
         }
 
+        /** A pivot with no levels and one field across. */
         public Pivot(String by, List<String> columns, List<PivotRow> rows, List<Cell> totals, String agg, boolean heat, Double min,
                 Double max, int more) {
             this(by, columns, rows, totals, agg, heat, min, max, more, null, null, null);
@@ -778,6 +802,7 @@ public sealed interface PanelData {
     }
 
     /**
+     * One row of a pivot.
      * @param label the row key
      * @param cells one per column: the aggregate formatted and toned (text empty where no row falls); with {@code measures}, one per column and measure, column by column
      * @param values the aggregates (null where no row falls), for the heat scale and export
@@ -789,10 +814,12 @@ public sealed interface PanelData {
     @Include(Include.Rule.NON_NULL)
     record PivotRow(String label, List<Cell> cells, List<Double> values, Cell total, List<String> path, Boolean group, List<Cell> rowTotals) {
 
+        /** A pivot row that is no group. */
         public PivotRow(String label, List<Cell> cells, List<Double> values, Cell total, List<String> path, Boolean group) {
             this(label, cells, values, total, path, group, null);
         }
 
+        /** A flat pivot row. */
         public PivotRow(String label, List<Cell> cells, List<Double> values, Cell total) {
             this(label, cells, values, total, null, null, null);
         }
@@ -1412,6 +1439,7 @@ public sealed interface PanelData {
     record Block(String is, Integer level, String anchor, List<Span> spans, Boolean ordered, Integer start, List<List<Block>> items, String lang,
             String text, List<Block> blocks, List<ProseColumn> columns, List<List<List<Span>>> rows, ImageView image) {
 
+        /** An alert block with this state and nothing else. */
         public static Block of(String is) {
             return new Block(is, null, null, null, null, null, null, null, null, null, null, null, null);
         }
@@ -1430,6 +1458,7 @@ public sealed interface PanelData {
     record Span(@Include(Include.Rule.ALWAYS) String text, boolean em, boolean strong, boolean strike, boolean code, boolean br, String href,
             RouteRef route, ImageView image) {
 
+        /** Text with no marks. */
         public static Span plain(String text) {
             return new Span(text, false, false, false, false, false, null, null, null);
         }

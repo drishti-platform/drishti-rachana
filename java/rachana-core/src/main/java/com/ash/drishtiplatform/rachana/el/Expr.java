@@ -18,11 +18,13 @@ import com.ash.drishtiplatform.rachana.model.Ordered;
  */
 public interface Expr {
 
+    /** The value over the context. May be null (empty) or the mask; throws {@code ElException} when it cannot be worked out. */
     Object eval(EvalContext c);
 
     /** Reports each document path ({@code $.legs[0].rate}) this expression reads. */
     default void paths(Consumer<String> sink) {}
 
+    /** A literal value. */
     record Lit(Object value) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -33,6 +35,7 @@ public interface Expr {
         }
     }
 
+    /** {@code $}, the whole record. */
     record Root() implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -47,6 +50,7 @@ public interface Expr {
         }
     }
 
+    /** {@code @}, the current row or element. */
     record Row() implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -188,6 +192,7 @@ public interface Expr {
         }
     }
 
+    /** The row's position, from 0. */
     record Index() implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -224,6 +229,7 @@ public interface Expr {
         }
     }
 
+    /** An element of a list or a field by a computed key: {@code target[index]}. */
     record At(Expr target, Expr index, String rootPath) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -283,6 +289,7 @@ public interface Expr {
         }
     }
 
+    /** Logical {@code not}. */
     record Not(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -298,6 +305,7 @@ public interface Expr {
         }
     }
 
+    /** Numeric negation. */
     record Neg(Expr e) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -313,6 +321,7 @@ public interface Expr {
         }
     }
 
+    /** Logical {@code and}; the right side is not read when the left is false. */
     record And(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -336,6 +345,7 @@ public interface Expr {
         }
     }
 
+    /** Logical {@code or}; the right side is not read when the left is true. */
     record Or(Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -359,6 +369,7 @@ public interface Expr {
         }
     }
 
+    /** A conditional; only the chosen branch is evaluated. */
     record Ternary(Expr cond, Expr then, Expr otherwise) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -379,6 +390,7 @@ public interface Expr {
         }
     }
 
+    /** An arithmetic, comparison or text operator between two values. */
     record Binary(String op, Expr l, Expr r) implements Expr, Charged {
         public Object eval(EvalContext c) {
             return Charged.eval(this, c);
@@ -455,11 +467,13 @@ public interface Expr {
      * argument of a positional parameter is bound to its place by the parser. Empty for most calls.
      */
     record Call(String name, ElFunction fn, List<Expr> args, java.util.Map<String, Expr> named) implements Expr, Charged {
+        /** The named arguments copied; none when null. */
         public Call {
             named = named == null || named.isEmpty() ? java.util.Map.of()
                     : java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(named));
         }
 
+        /** A call with positional arguments only. */
         public Call(String name, ElFunction fn, List<Expr> args) {
             this(name, fn, args, null);
         }
@@ -559,6 +573,7 @@ public interface Expr {
      * an argument of a list function); a masked item stays masked in its place.
      */
     record ListLit(List<Expr> items) implements Expr, Charged {
+        /** A list written in the expression. */
         public ListLit {
             items = List.copyOf(items);
         }
@@ -844,6 +859,7 @@ public interface Expr {
      * place. A spread of empty adds nothing; of a masked value, the record is masked.
      */
     record RecordLit(List<Expr> entries) implements Expr, Charged {
+        /** A record written in the expression, entries in written order. */
         public RecordLit {
             entries = List.copyOf(entries);
         }
@@ -923,6 +939,7 @@ public interface Expr {
      * meaning. Evaluated, it is the function closed over its context.
      */
     record Lambda(List<String> params, Expr body) implements Expr, Charged {
+        /** A lambda: its parameter names and body. */
         public Lambda {
             params = List.copyOf(params);
         }
@@ -953,6 +970,7 @@ public interface Expr {
 
     /** {@code f(a, ...)} where {@code let} bound {@code f} to a lambda. */
     record LocalCall(String name, List<Expr> args) implements Expr, Charged {
+        /** A call of a name bound in the expression. */
         public LocalCall {
             args = List.copyOf(args);
         }
@@ -1009,6 +1027,7 @@ public interface Expr {
 
     /** A call of a declared function: the arguments evaluated where the call is, the body in a scope of its own with the parameters. */
     record UserCall(String name, List<String> params, List<Expr> args, Expr body) implements Expr, Charged {
+        /** A call of a function the Sutra declares. */
         public UserCall {
             params = List.copyOf(params);
             args = List.copyOf(args);

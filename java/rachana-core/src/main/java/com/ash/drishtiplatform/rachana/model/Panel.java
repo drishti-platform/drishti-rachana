@@ -65,6 +65,7 @@ public record Panel(
         this(id, kind, title, key, code, area, infer, columns, body, options, location, List.of());
     }
 
+    /** Copies the lists; no wiring is {@code Wiring.NONE}. */
     public Panel {
         columns = List.copyOf(columns);
         parts = parts == null ? List.of() : List.copyOf(parts);
@@ -137,6 +138,7 @@ public record Panel(
         return kind == PanelKind.GRID ? Form.fromOption(Form.strip110(options.get(Form.KEY), true), true) : Form.fromOption(options.get(Form.KEY), kind == PanelKind.FORM || kind == PanelKind.FLOW);
     }
 
+    /** The option's value as text. */
     public Optional<String> option(String name) {
         Object v = options.get(name);
         return v == null ? Optional.empty() : Optional.of(v.toString());

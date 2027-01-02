@@ -32,7 +32,9 @@ public final class MemoryHost implements TableProvider {
 
     /** Default limits (section 13). */
     public static final int PAGE_ROWS = RowQuery.PAGE_ROWS;
+    /** The most levels of a filter tree. */
     public static final int FILTER_DEPTH = RowQuery.FILTER_DEPTH;
+    /** The most changes kept for a reader catching up; an older position gets a reset. */
     public static final int LOG = 10_000;
 
     /** One answer: an HTTP status, a JSON body (null for none) and, for the change stream, the frames. */
@@ -70,7 +72,7 @@ public final class MemoryHost implements TableProvider {
     private volatile Map<String, String> maskReasons = Map.of();
     private volatile LongSupplier clock = System::currentTimeMillis;
 
-    /** @param base the base address the host's documents name ({@code /dash/data/v1}); "" for none */
+    /** A host whose documents name addresses under {@code base}. @param base the base address the host's documents name ({@code /dash/data/v1}); "" for none */
     public MemoryHost(String base) {
         this.protocol = new ProtocolHost(base, this);
     }
@@ -184,6 +186,7 @@ public final class MemoryHost implements TableProvider {
         listeners.add(listener);
     }
 
+    /** Stops a listener receiving changes. */
     public void unsubscribe(Consumer<Map<String, Object>> listener) {
         listeners.remove(listener);
     }

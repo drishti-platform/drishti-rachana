@@ -17,6 +17,7 @@ public final class ProtocolError extends RuntimeException {
     private final int status;
     private final Map<String, Object> fields;
 
+    /** A protocol error: its code, HTTP status and the further fields of its body; no stack trace is kept. */
     public ProtocolError(String code, int status, String message, Map<String, Object> fields) {
         super(message, null, false, false);
         this.code = code;
@@ -24,6 +25,7 @@ public final class ProtocolError extends RuntimeException {
         this.fields = fields == null ? Map.of() : fields;
     }
 
+    /** The same, the further fields given as name, value pairs. */
     public static ProtocolError of(String code, int status, String message, Object... kv) {
         Map<String, Object> f = new LinkedHashMap<>();
         for (int i = 0; i + 1 < kv.length; i += 2) {
@@ -32,10 +34,12 @@ public final class ProtocolError extends RuntimeException {
         return new ProtocolError(code, status, message, f);
     }
 
+    /** The protocol's error code. */
     public String code() {
         return code;
     }
 
+    /** The HTTP status to answer with. */
     public int status() {
         return status;
     }

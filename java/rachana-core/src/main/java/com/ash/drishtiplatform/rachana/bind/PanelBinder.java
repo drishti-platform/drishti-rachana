@@ -14,5 +14,6 @@ import com.ash.drishtiplatform.rachana.view.PanelData;
 @FunctionalInterface
 public interface PanelBinder {
 
+    /** The panel's data over the context; throws a {@code RuntimeException} when the data does not fit, which the caller shows as the panel's error. */
     PanelData bind(Panel panel, BindContext context, Binder binder);
 }

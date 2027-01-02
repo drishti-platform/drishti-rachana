@@ -30,6 +30,7 @@ public final class Main {
     private Main() {
     }
 
+    /** Runs a server command and ends the JVM with its status when it fails. */
     public static void main(String[] args) throws Exception {
         int status = run(args);
         if (status != 0) {

@@ -54,19 +54,29 @@ public final class DocBlockLint {
     public static final Set<String> DATA_KEYS = Ordered.set("table", "in-words", "sample-row");
     /** The values of {@code doc.aggregates[].function}. */
     private static final Set<String> AGGREGATE_FUNCTIONS = Ordered.set("sum", "average", "count", "min", "max", "choice");
+    /** The longest summary of a doc block, in characters. */
     public static final int SUMMARY_MAX = 120;
+    /** The fewest words of a summary. */
     public static final int MIN_WORDS = 4;
+    /** The shortest description, in characters. */
     public static final int MIN_DESCRIPTION = 40;
+    /** The fewest keywords. */
     public static final int MIN_KEYWORDS = 3;
     /** The most questions a doc block lists (SPEC 2.11.18). */
     public static final int MAX_QUESTIONS = 8;
     /** The values of {@code doc.status} and {@code doc.kind} (SPEC 2.11.18). */
     public static final Set<String> STATUSES = Ordered.set("draft", "stable", "deprecated");
+    /** What a doc block may say its file is. */
     public static final Set<String> KINDS = Ordered.set("fragment", "recipe");
     private static final Pattern REF = Pattern.compile("^([a-z][a-z0-9-]{0,63}/)?[a-z][a-z0-9-]{1,63}(@[0-9]+)?$");
 
     /** What a doc block belongs to. */
-    public enum Kind { FRAGMENT, SUTRA }
+    public enum Kind {
+        /** A fragment file. */
+        FRAGMENT,
+        /** A Sutra. */
+        SUTRA
+    }
 
     private DocBlockLint() {}
 

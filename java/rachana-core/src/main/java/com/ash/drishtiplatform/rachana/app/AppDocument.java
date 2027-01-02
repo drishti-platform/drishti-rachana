@@ -102,6 +102,7 @@ public record AppDocument(String name, int version, String level, String title, 
 
     /** What {@link #read} found: the document (null when it cannot stand at all) and every problem, placed in the text. */
     public record Read(AppDocument doc, List<SutraProblem> problems) {
+        /** Whether no problem of severity {@code error} was found; warnings do not count. */
         public boolean ok() {
             return problems.stream().noneMatch(p -> "error".equals(p.severity()));
         }

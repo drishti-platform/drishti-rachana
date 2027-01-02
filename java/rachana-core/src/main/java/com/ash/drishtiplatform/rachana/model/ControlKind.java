@@ -70,6 +70,7 @@ public enum ControlKind {
         return java.util.Arrays.stream(values()).filter(k -> level14 || k != TEXT).toList();
     }
 
+    /** The control kind a Sutra's word names. */
     public static Optional<ControlKind> parse(String s) {
         for (ControlKind k : values()) {
             if (k.id().equals(s)) {

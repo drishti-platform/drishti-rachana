@@ -24,6 +24,7 @@ public final class ControlReads {
 
     /** The pseudo panel ids for the strip and the title. */
     public static final String STRIP = "strip";
+    /** The key under which a table read states the screen's title. */
     public static final String TITLE = "title";
 
     private ControlReads() {}

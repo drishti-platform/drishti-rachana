@@ -39,11 +39,13 @@ public final class PanelOptions {
     /** Language 1.1: how a chart's rows are combined per category (the painter combines them). */
     /** A pivot panel's aggregations: the engine's, and (language 1.7) {@code none}, the rows being cells the server already worked out. */
     public static final List<String> PIVOT_AGGREGATIONS = List.of("sum", "count", "avg", "min", "max", "none");
+    /** The aggregations a {@code dataset:} may ask of a column. */
     public static final List<String> DATASET_AGGREGATIONS = List.of("sum", "count", "min", "max", "avg", "first", "last", "distinct");
     /** Language 1.1: how a chart stacks its bars and areas. */
     public static final List<String> CHART_STACKS = List.of("sum", "percent");
     /** Language 1.1: the most rows a dataset panel sends, and the default. */
     public static final int MAX_DATASET_ROWS = 50_000;
+    /** The most rows of a panel's dataset. */
     public static final int DATASET_ROWS = 10_000;
     /** A field name of the rows (a dataset panel's word options). */
     private static final java.util.regex.Pattern FIELD = java.util.regex.Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}");
@@ -53,6 +55,7 @@ public final class PanelOptions {
     private static final Set<String> FIELD_LISTS = Ordered.set("rowKey", "group", "y", "bars");
     /** Language 1.2: the rows a live panel reads and follows at a time, and the default. */
     public static final int MAX_WINDOW = 5_000;
+    /** The rows of a live table read at a time. */
     public static final int WINDOW = 200;
     /**
      * Language 1.2: how a live panel offers the host's guarded edit path (PROTOCOL 16 Writes): {@code none} (the default), {@code cells}

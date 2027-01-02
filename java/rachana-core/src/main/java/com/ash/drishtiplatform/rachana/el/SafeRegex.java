@@ -32,6 +32,7 @@ public final class SafeRegex {
         /** The caps Core uses unless a host's {@code RachanaOptions} say otherwise: 200, 4000, 8192 characters and 20 million steps. */
         public static final Limits DEFAULTS = new Limits(200, 4000, 8192, 20_000_000L);
 
+        /** Every cap is at least 1. */
         public Limits {
             if (maxPattern < 1 || maxProgram < 1 || maxInput < 1 || maxSteps < 1) {
                 throw new IllegalArgumentException("regular-expression caps must be positive: " + maxPattern + ", " + maxProgram + ", "
@@ -94,6 +95,7 @@ public final class SafeRegex {
         return new SafeRegex(p, limits, pattern);
     }
 
+    /** The expression as written. */
     public String pattern() {
         return source;
     }
@@ -109,6 +111,7 @@ public final class SafeRegex {
                 + " steps on a value");
     }
 
+    /** Whether the expression matches anywhere in the text; only the first {@code maxInput} characters are read. */
     public boolean find(CharSequence text) {
         int n = Math.min(text.length(), limits.maxInput());
         int m = op.length;

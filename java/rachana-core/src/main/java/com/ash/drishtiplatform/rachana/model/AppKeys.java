@@ -70,12 +70,14 @@ public final class AppKeys {
 
     /** What the compile keeps of a page's {@code app:} ({@code {name, version, page}}) and of its {@code on:} (trigger to effects). */
     public static final String COMPILED_REF = "$appRef";
+    /** The compiled key a page's {@code on:} is kept under. */
     public static final String COMPILED_ON = "$pageOn";
     /** What the compile keeps of a Sutra's what-if entries (name to the entry read). */
     public static final String COMPILED_WHAT_IF = "$whatIf";
 
     /** The fewest and most steps of a flow. */
     public static final int MIN_STEPS = 2;
+    /** The most steps of a flow. */
     public static final int MAX_STEPS = 12;
 
     /** The panel kinds a step of a flow may not hold. */
@@ -83,7 +85,9 @@ public final class AppKeys {
 
     /** The keys a {@code form:} gains at 1.10 (SPEC 2.18.7), and a rule's and a field's {@code when} (2.18.6). */
     public static final String ACTION = "action";
+    /** The {@code form:} key that applies a change before the server answers (1.10). */
     public static final String OPTIMISTIC = "optimistic";
+    /** The key of a rule or a field that applies it only where an expression holds (1.10). */
     public static final String WHEN = "when";
 
     /**
@@ -94,9 +98,13 @@ public final class AppKeys {
 
     /** A data entry's what-if keys (SPEC 2.18.8). */
     public static final String WHAT_IF = "what-if";
+    /** The keys a what-if data entry may write. */
     public static final Set<String> WHAT_IF_KEYS = Ordered.set("what-if", "inputs", "as", "preview", "every", "fields", "key", "doc", "description");
+    /** The default wait in milliseconds before a what-if is worked out again. */
     public static final int EVERY_DEFAULT = 500;
+    /** The shortest such wait. */
     public static final int EVERY_MIN = 200;
+    /** The longest such wait. */
     public static final int EVERY_MAX = 10_000;
 
     /** The application state's {@code remember} words (SPEC 2.18.1). */
@@ -107,6 +115,7 @@ public final class AppKeys {
 
     /** An application's name, a page id, an event name (SPEC 2.18.1). */
     public static final Pattern NAME = Pattern.compile("[a-z][a-z0-9-]{1,63}");
+    /** The form of an event's name. */
     public static final Pattern EVENT = Pattern.compile("[a-z][a-z0-9-]{0,31}");
 
     /** The types of an event payload's fields (SPEC 2.18.3.4): the state types. */
@@ -114,13 +123,21 @@ public final class AppKeys {
 
     /** The language limits of an application document (SPEC 2.18.1). */
     public static final int MAX_PAGES = 40;
+    /** The most navigation entries of an application. */
     public static final int MAX_NAV = 12;
+    /** The most state values of an application. */
     public static final int MAX_STATE = 40;
+    /** The most events of an application. */
     public static final int MAX_EVENTS = 16;
+    /** The most actions of an application. */
     public static final int MAX_ACTIONS = 64;
+    /** The most permissions one place may require. */
     public static final int MAX_REQUIRES = 8;
+    /** The most fields of an event's payload. */
     public static final int MAX_PAYLOAD_FIELDS = 16;
+    /** The longest text, in characters, of a payload value. */
     public static final int MAX_PAYLOAD_TEXT = 4096;
+    /** The longest confirmation message of a page, in characters. */
     public static final int MAX_PAGE_CONFIRM = 200;
 
     /** Whether {@code level} reads applications. */

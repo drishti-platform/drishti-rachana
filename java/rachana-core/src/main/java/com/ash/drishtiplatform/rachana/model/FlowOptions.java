@@ -27,6 +27,7 @@ public final class FlowOptions {
 
     private FlowOptions() {}
 
+    /** Whether the kind is one of the four over flows of events: spans, sequence, thread and board. */
     public static boolean is(PanelKind kind) {
         return kind == PanelKind.SPANS || kind == PanelKind.SEQUENCE || kind == PanelKind.THREAD || kind == PanelKind.BOARD;
     }

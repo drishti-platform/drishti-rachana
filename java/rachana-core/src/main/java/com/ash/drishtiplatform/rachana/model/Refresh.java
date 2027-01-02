@@ -24,6 +24,7 @@ public record Refresh(int every, boolean userCanPause) {
     static final String EVERY = "every";
     static final String PAUSE = "user-can-pause";
 
+    /** The interval is at least 1 second and at most {@code MAX}. */
     public Refresh {
         if (every < 1 || every > MAX) {
             throw new IllegalArgumentException("refresh every " + every + " s");

@@ -30,6 +30,7 @@ public record ControlValues(Map<String, String> raw, Set<String> only) {
     /** The longest parameter name ({@code ctl.} and the control's id) a request may carry. */
     public static final int MAX_KEY = 40;
 
+    /** The values as sent, copied; {@code only} names the controls that changed, empty for all. */
     public ControlValues {
         raw = Ordered.copy(raw);
         only = Ordered.copySet(only);

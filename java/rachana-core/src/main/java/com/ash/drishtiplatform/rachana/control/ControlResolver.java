@@ -43,6 +43,7 @@ public final class ControlResolver {
     private final TableProvider router;
     private final Duration lookupBudget;
 
+    /** {@code lookupBudget} bounds the time the options of one control may take to read. */
     public ControlResolver(ElCompiler el, BusinessDays dates, TableProvider router, Duration lookupBudget) {
         this.el = el;
         this.dates = dates;
@@ -67,6 +68,7 @@ public final class ControlResolver {
     }
 
     /**
+     * Resolves every control of the Sutra: its value, its options and what it depends on.
      * @param s the Sutra
      * @param seen the document as the caller may see it (masked values read the mask)
      * @param values what the request carried

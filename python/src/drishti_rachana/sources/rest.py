@@ -61,6 +61,7 @@ class RestSource:
             self.off = f"TLS settings cannot be used ({type(e).__name__})"
 
     def read_only_state(self) -> str:
+        """How writes are prevented: a REST source is only ever read with GET."""
         return "enforced: GET only"
 
     def _opener(self) -> urllib.request.OpenerDirector:
@@ -77,6 +78,7 @@ class RestSource:
         return urllib.request.build_opener(*handlers)
 
     def headers(self, caller_headers: dict) -> dict:
+        """The headers of a request to the service: declared ones, the service token, or the forwarded caller headers."""
         h = {"Accept": "application/json"}
         for k, v in (self.spec.get("headers") or {}).items():
             h[str(k)] = str(v)
@@ -178,12 +180,15 @@ class RestTable:
         self.off: Optional[str] = source.off
 
     def can(self) -> list[str]:
+        """The operations this table offers."""
         return ["page", "sort", "filter", "offset", "count", "group"] + (["distinct"] if self.t.distinct else [])
 
     def check_shape(self) -> Optional[str]:
+        """None: a REST table is not asked anything at start."""
         return None             # no request at start: a REST table is checked by `data check` and at its first read
 
     def fetch(self, q: dict, forward: dict, caller_id: str) -> list[dict]:
+        """Fetches the rows for a query, forwarding the caller's own headers when the source reads as the caller."""
         t, s = self.t, self.source
         if s.src.auth_mode == "caller":
             named = (s.spec.get("auth") or {}).get("forward") or []

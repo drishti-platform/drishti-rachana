@@ -104,6 +104,7 @@ public record Sutra(
         this(name, version, domain, match, title, strip, panels, keys, location, description, List.of(), null);
     }
 
+    /** The lists and maps copied. */
     public Sutra {
         strip = List.copyOf(strip);
         panels = List.copyOf(panels);
@@ -257,6 +258,7 @@ public record Sutra(
         return controls.stream().filter(c -> c.id().equals(id)).findFirst();
     }
 
+    /** {@code name@version}, the key a Sutra is known by. */
     public String id() {
         return name + "@" + version;
     }

@@ -50,6 +50,7 @@ public final class StreamAssembler {
     /** What compiles a whole Sutra text: its problems (empty when it is accepted) and its ViewModel as JSON-shaped maps. */
     @FunctionalInterface
     public interface Compiler {
+        /** Compiles a whole Sutra's text, returning its problems. */
         Compiled compile(String sutraText);
     }
 
@@ -60,6 +61,7 @@ public final class StreamAssembler {
      * @param view the ViewModel (JSON-shaped), present when accepted
      */
     public record Compiled(List<Map<String, Object>> problems, Map<String, Object> view) {
+        /** No problems when null. */
         public Compiled {
             problems = problems == null ? List.of() : List.copyOf(problems);
         }

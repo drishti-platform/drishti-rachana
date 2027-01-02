@@ -38,6 +38,7 @@ public final class FormExpr {
         return new FormExpr(FormRules.compile(text, true));
     }
 
+    /** The expression as written. */
     public String text() {
         return compiled.text();
     }

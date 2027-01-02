@@ -51,6 +51,7 @@ public final class LiveScreen {
     private long seq;
 
     /**
+     * A screen over one record of a live table.
      * @param host the host's own record (plain values or a node; null: none)
      * @param ctl control values (text; a list for a multi-valued control)
      */
@@ -64,6 +65,7 @@ public final class LiveScreen {
         }
     }
 
+    /** The Sutra the screen shows. */
     public Sutra sutra() {
         return sutra;
     }
@@ -91,6 +93,7 @@ public final class LiveScreen {
         return this;
     }
 
+    /** The engine that answers this screen's pivots; returns this screen. */
     public LiveScreen pivots(PivotEngine engine) {
         this.pivots = engine == null ? PivotEngine.NONE : engine;
         return this;

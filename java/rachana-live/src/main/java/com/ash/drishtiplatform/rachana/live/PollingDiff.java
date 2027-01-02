@@ -38,6 +38,7 @@ public final class PollingDiff implements LiveStream {
     private Map<String, String> last;                                // key text -> the row's JSON
     private Map<String, List<Object>> lastKeys = new LinkedHashMap<>();
 
+    /** Turns a source that can only be read whole into changes, by reading it every {@code refreshMs} and comparing by key. */
     public PollingDiff(SnapshotSource source, List<String> key, long refreshMs) {
         this.source = source;
         this.keys = new KeyedRows(key, List.of(), 0);

@@ -14,16 +14,40 @@ import java.util.Locale;
  * expression is checked without a table or model).
  */
 public enum ElType {
-    INTEGER, DECIMAL, NUMBER, STRING, BOOLEAN, DATE, TIMESTAMP, NONE, LIST, TABLE, ANY;
+    /** A whole number. */
+    INTEGER,
+    /** An exact decimal. */
+    DECIMAL,
+    /** A number of either sort. */
+    NUMBER,
+    /** Text. */
+    STRING,
+    /** True or false. */
+    BOOLEAN,
+    /** A calendar date, as ISO text. */
+    DATE,
+    /** A date with a time, as ISO text. */
+    TIMESTAMP,
+    /** The type of an empty value; it fits every type. */
+    NONE,
+    /** A list of values. */
+    LIST,
+    /** A list of records. */
+    TABLE,
+    /** Not known until run time; it fits every type. */
+    ANY;
 
+    /** The lower-case name used in messages and the catalogue. */
     public String word() {
         return CoreText.lower(name());
     }
 
+    /** Whether it is one of the number types. */
     public boolean numeric() {
         return this == INTEGER || this == DECIMAL || this == NUMBER;
     }
 
+    /** Whether it is a date or a timestamp. */
     public boolean temporal() {
         return this == DATE || this == TIMESTAMP;
     }

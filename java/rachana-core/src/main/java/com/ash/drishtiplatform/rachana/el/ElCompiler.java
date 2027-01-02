@@ -21,6 +21,7 @@ public final class ElCompiler {
     private final String level;
     private final ElBudget.Bounds bounds;
 
+    /** A compiler at this library's language level. */
     public ElCompiler(long maxEntries, ElLimits limits, FunctionTable table) {
         this(maxEntries, limits, table, com.ash.drishtiplatform.rachana.profile.Grammar.LEVEL);
     }
@@ -77,19 +78,23 @@ public final class ElCompiler {
         return level;
     }
 
+    /** A compiler with Core's functions only. */
     public ElCompiler(long maxEntries, ElLimits limits) {
         this(maxEntries, limits, FunctionTable.core());
     }
 
+    /** A compiler with this cache size, default limits and Core's functions. */
     public ElCompiler(long maxEntries) {
         this(maxEntries, ElLimits.DEFAULTS);
     }
 
+    /** A compiler with a cache of 10,000 expressions, default limits and Core's functions. */
     public ElCompiler() {
         this(10_000);
     }
 
     /**
+     * The compiled form of an expression, cached by its text.
      * @throws ElException ({@code RCH-2101}) with the offset of the problem, including an expression beyond the
      *     {@linkplain ElLimits limits} (too deeply nested or too long)
      */
@@ -140,6 +145,7 @@ public final class ElCompiler {
         }
     }
 
+    /** How many compiled expressions the cache holds now. */
     public long size() {
         return exprs.size();
     }

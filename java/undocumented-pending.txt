@@ -1,0 +1,36 @@
+# The public members awaiting narrowing: they should not be public, so they get no comment (DocCommentsTest). One line each: source file, a tab, the
+# declaration's line as written. Narrowing them changes api-surface.txt and is reviewed on its own. A line that no longer applies fails the test.
+rachana-api/api/internal/Nodes.java	public Arr {
+rachana-api/api/internal/Nodes.java	public Obj {
+rachana-core/agg/Builtins.java	public Count(boolean rows) {
+rachana-core/agg/Builtins.java	public MinMax(boolean max) {
+rachana-core/agg/Builtins.java	public Quantile(String name, double q) {
+rachana-core/agg/Holistics.java	public Kth(String name, double k) {
+rachana-core/agg/Holistics.java	public StringAgg(String sep, boolean distinct) {
+rachana-core/agg/Holistics.java	public TrimMean(double pct) {
+rachana-core/agg/MoreAggregates.java	public PercentileExc(double p) {
+rachana-core/agg/MoreAggregates.java	public PercentRankOf(double value, double digits) {
+rachana-core/agg/MoreAggregates.java	public RankAvg(double value, double ascending) {
+rachana-core/agg/OrderedPick.java	public OrderedPick(boolean last) {
+rachana-core/analytic/Analytic.java	public static final Pattern ISO_DATE = Pattern.compile("[0-9]{4}-[0-9]{2}-[0-9]{2}");
+rachana-core/analytic/Analytic.java	public static final Pattern LABEL = Pattern.compile("[^\\s][^\\n]{0,119}");
+rachana-core/analytic/Analytic.java	public static final Pattern MODEL = Pattern.compile("(table:)?[A-Za-z][A-Za-z0-9_.-]{0,99}(@[0-9]+(\\.[0-9]+){0,2})?");
+rachana-core/analytic/Analytic.java	public static final Pattern RELATIVE = Pattern.compile("[a-z][a-z0-9-]{0,39}");
+rachana-core/bind/MapSupport.java	public MapSupport(TableProvider router, ElCompiler el, Formats formats, PanelLimits limits) {
+rachana-core/internal/Banner.java	public final class Banner {
+rachana-core/internal/Banner.java	public static final String NAME = "Drishti Rachana";
+rachana-core/internal/CoreText.java	public static String stripLeading(String s) {
+rachana-core/internal/CoreText.java	public static String stripTrailing(String s) {
+rachana-core/internal/Lru.java	public Lru(long maxEntries) {
+rachana-core/internal/Plain.java	public static boolean asBoolean(Object v, boolean otherwise) {
+rachana-core/internal/Plain.java	public static boolean hasNonNull(Object node, String key) {
+rachana-core/internal/Plain.java	public static boolean has(Object node, String key) {
+rachana-core/internal/Plain.java	public static double asDouble(Object v, double otherwise) {
+rachana-core/internal/Plain.java	public static int asInt(Object v, int otherwise) {
+rachana-core/internal/TtlCache.java	public TtlCache(int maxEntries, Duration ttl) {
+rachana-core/lib/LibraryExports.java	public static Object plain(PNode n) {
+rachana-core/SutraText.java	public static Blocks blocks(List<String> lines, PNode root) {
+rachana-core/SutraText.java	public static int bumpVersion(List<String> out, PNode root) {
+rachana-core/SutraText.java	public static int indent(String line) {
+rachana-tools/tools/Tools.java	public final class Tools {
+rachana-tools/tools/Tools.java	public static final String AREA = "tools";

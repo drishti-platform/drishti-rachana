@@ -68,6 +68,7 @@ def _invalid(table: str, why: str) -> ProtocolError:
 # -- the dialect: how a statement is written for one driver ---------------------------------------------------------------
 @dataclass
 class Dialect:
+    """How one database spells placeholders, quoting, paging and text functions."""
     preset: str
     paramstyle: str
     quote_char: str
@@ -79,10 +80,12 @@ class Dialect:
 
     @staticmethod
     def of(module: Any, preset: str) -> "Dialect":
+        """The dialect of a DB-API module by preset name."""
         p = PRESETS[preset]
         return Dialect(preset, getattr(module, "paramstyle", "qmark"), p["quote"], p["paging"], p["substr"], p["right"], preset == "sqlite", p["text"])
 
     def ident(self, name: str) -> str:
+        """A name quoted for the database; checked first, so it cannot carry SQL."""
         q = self.quote_char
         return ".".join(q + part.replace(q, q + q) + q for part in check_ident(name, "name"))
 
@@ -97,6 +100,7 @@ class Dialect:
         return f"CAST({x} AS REAL)" if self.sqlite and ctype == "decimal" else x
 
     def right(self, x: str, n: int, table: str) -> str:
+        """SQL for the last n characters of x; refused when the database has no preset."""
         if not self.right_form:
             raise _unsupported(table, "ends_with", "ends_with is not offered for this database (no preset)")
         return self.right_form.format(x=x, n=int(n))
@@ -113,11 +117,13 @@ class Statement:
         self.d, self.params = d, []
 
     def bind(self, value: Any) -> str:
+        """Adds a parameter and returns its placeholder; values never enter the SQL text."""
         self.params.append(value)
         n, style = len(self.params), self.d.paramstyle
         return {"qmark": "?", "numeric": f":{n}", "named": f":p{n}", "format": "%s", "pyformat": f"%(p{n})s"}.get(style, "?")
 
     def args(self) -> Any:
+        """The parameters in the shape the driver takes."""
         if self.d.paramstyle in ("named", "pyformat"):
             return {f"p{i}": v for i, v in enumerate(self.params, 1)}
         return tuple(self.params)
@@ -238,6 +244,7 @@ class FilterSql:
         return isinstance(n, dict) and ("col" in n or any(FilterSql._reads_row(a) for a in n.get("args", []) + n.get("list", [])))
 
     def cond(self, n: Any, depth: int = 0) -> str:
+        """The SQL of a filter node; raises ProtocolError for an invalid or too deep filter."""
         if depth > L.FILTER_DEPTH:
             raise _invalid(self.table, f"the filter is deeper than {L.FILTER_DEPTH}")
         if not isinstance(n, dict):
@@ -419,9 +426,11 @@ class SqlSource:
 
     @property
     def read_only_sql(self) -> str:
+        """The statement that makes a session read-only, from the declaration or the preset."""
         return str(self.spec.get("read-only-sql") if "read-only-sql" in self.spec else PRESETS[self.dialect.preset]["read_only_sql"])
 
     def read_only_state(self) -> str:
+        """How writes are prevented, in words for "data check"."""
         if self.dialect is None:
             return "unknown (source off)"
         if self.dialect.sqlite or self.read_only_sql:
@@ -451,6 +460,7 @@ class SqlSource:
         return self.module.connect(**kw)
 
     def acquire(self, ms: int) -> Any:
+        """Takes a pooled connection, waiting at most ms; raises ProtocolError when none frees."""
         if not self._sem.acquire(timeout=ms / 1000):
             raise ProtocolError("rdp.limit.time", f"all {self.size} connections of source {self.src.name} are busy", retry=True)
         try:
@@ -462,6 +472,7 @@ class SqlSource:
             raise
 
     def release(self, conn: Any, keep: bool) -> None:
+        """Rolls the connection back and returns it to the pool, or closes it."""
         try:
             if keep:
                 try:
@@ -481,6 +492,7 @@ class SqlSource:
             self._sem.release()
 
     def close(self) -> None:
+        """Closes the idle connections."""
         with self._lock:
             idle, self._idle = self._idle, []
         for c in idle:
@@ -569,10 +581,12 @@ class SqlTable:
 
     @property
     def base_sql(self) -> str:
+        """The FROM clause: the quoted table, or the declared select as a subquery."""
         d = self.source.dialect
         return d.ident(self.t.table) if self.t.table else f"({d.text(self.t.select)})"
 
     def can(self) -> list[str]:
+        """The operations this table offers."""
         return ["page", "sort", "filter", "offset", "count", "group"] + (["distinct"] if self.t.distinct else [])
 
     def check_shape(self) -> Optional[str]:
@@ -590,6 +604,7 @@ class SqlTable:
         return None
 
     def read(self, q: dict, caller: Any, masked: dict[str, str], flt: Optional[dict], caller_id: str) -> dict:
+        """One page of a query as SQL: rights as predicates, masked columns never selected."""
         t, d = self.t, self.source.dialect
         types = {c.name: c.type for c in t.columns}
         known = [c.name for c in t.columns]

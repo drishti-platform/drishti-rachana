@@ -34,6 +34,7 @@ def _object(v: Any, fields: tuple, what: str) -> dict:
 
 
 def ends(sch: dict, name: str) -> tuple:
+    """The source and target column names of a table's graph; refused when the table has no such columns."""
     g = sch.get("graph") or {}
     src, dst = g.get("source", "source"), g.get("target", "target")
     names = {c["name"] for c in sch["columns"]}
@@ -43,6 +44,7 @@ def ends(sch: dict, name: str) -> tuple:
 
 
 def validate(q: dict, sch: dict, name: str, page_rows: int, column: Callable[[str], dict]) -> None:
+    """Checks a graph query against what the table can do; raises ProtocolError when it is not offered."""
     can = set(sch.get("can", []))
 
     def need(op: str) -> None:
@@ -144,6 +146,7 @@ def distinct(rows: list, d: dict, ctype: str) -> tuple:
 
 
 def around(rows: list, a: dict, src: str, dst: str) -> list:
+    """The edges within the asked number of hops of a node."""
     node = _text(a["node"])
     hops = int(a.get("hops") or 1)
     way = a.get("dir") or "both"

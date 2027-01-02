@@ -60,9 +60,13 @@ public final class LiveTableSpec {
     /** How a change's reason is asked for. */
     public static final List<String> REASONS = List.of("none", "optional", "required");
 
+    /** Problem code: editing needs something the table does not declare. */
     public static final String EDIT_NEEDS = "RCH-2080";
+    /** Problem code: an edit field that may not be edited. */
     public static final String NOT_EDITABLE = "RCH-2081";
+    /** Problem code: a heavy column used in a list. */
     public static final String HEAVY = "RCH-2082";
+    /** Problem code: a retention that is not well formed. */
     public static final String RETENTION = "RCH-2083";
 
     private static final Pattern NAME = Pattern.compile("^[a-z0-9][a-z0-9_-]*(\\.[a-z0-9_-]+)*$");
@@ -74,10 +78,12 @@ public final class LiveTableSpec {
     /** The live side's retention: rows older than {@code ttlMs} by {@code on} (null: arrival), beyond {@code maxRows} the oldest. */
     public record Retention(long ttlMs, String on, int maxRows) {
 
+        /** Whether rows expire by age. */
         public boolean hasTtl() {
             return ttlMs > 0;
         }
 
+        /** Whether the oldest rows are dropped past a count. */
         public boolean hasMaxRows() {
             return maxRows > 0;
         }
@@ -664,6 +670,7 @@ public final class LiveTableSpec {
 
     // ---- the model -------------------------------------------------------------------------------------------------
 
+    /** The declaration's file, for problem messages. */
     public String file() {
         return file;
     }
@@ -673,6 +680,7 @@ public final class LiveTableSpec {
         return name;
     }
 
+    /** The table's title. */
     public String title() {
         return title;
     }
@@ -697,6 +705,7 @@ public final class LiveTableSpec {
         return whereTree;
     }
 
+    /** The key columns, in key order. */
     public List<String> key() {
         return key;
     }
@@ -706,14 +715,17 @@ public final class LiveTableSpec {
         return version;
     }
 
+    /** The column that records who changed a row. */
     public String changedBy() {
         return changedBy;
     }
 
+    /** The column that records when a row changed. */
     public String changedAt() {
         return changedAt;
     }
 
+    /** The declared columns, in order. */
     public List<Column> columns() {
         return columns;
     }
@@ -744,10 +756,12 @@ public final class LiveTableSpec {
         return sort;
     }
 
+    /** The columns rows are grouped by. */
     public List<String> groupBy() {
         return groupBy;
     }
 
+    /** The columns subtotalled. */
     public List<String> subtotals() {
         return subtotals;
     }

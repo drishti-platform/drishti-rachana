@@ -25,7 +25,13 @@ public final class SutraStore {
     /** A change: the Sutra put, or the one removed. */
     public record Change(Kind kind, Sutra sutra) {
         /** What happened. */
-        public enum Kind { PUT, REMOVED }
+        /** What happened to a Sutra in the store. */
+        public enum Kind {
+            /** A Sutra was stored or replaced. */
+            PUT,
+            /** A Sutra was removed. */
+            REMOVED
+        }
     }
 
     private final Map<String, TreeMap<Integer, Sutra>> byName = new ConcurrentHashMap<>();

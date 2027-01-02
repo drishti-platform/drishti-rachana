@@ -32,7 +32,12 @@ public final class TableClient {
 
     /** The row form asked of the host (PROTOCOL 5): JSON, Arrow IPC (a table whose {@code can} has {@code arrow}) or NDJSON. */
     public enum Form {
-        JSON("application/json"), ARROW(ArrowRows.MEDIA), NDJSON(NdjsonRows.MEDIA);
+        /** One JSON document. */
+        JSON("application/json"),
+        /** An Arrow stream. */
+        ARROW(ArrowRows.MEDIA),
+        /** Newline-delimited JSON. */
+        NDJSON(NdjsonRows.MEDIA);
 
         final String media;
 
@@ -47,7 +52,7 @@ public final class TableClient {
     private final HttpClient http;
     private final String base;
 
-    /** @param base the host's base address ({@code http://host/rdp/v1}) */
+    /** A client of the host at {@code base}. @param base the host's base address ({@code http://host/rdp/v1}) */
     public TableClient(HttpClient http, String base) {
         this.http = http == null ? HttpClient.newHttpClient() : http;
         this.base = base.endsWith("/") ? base.substring(0, base.length() - 1) : base;

@@ -33,6 +33,7 @@ public final class SutraLayoutEditor {
     public record Placement(String id, Area area, Integer span, Integer height, boolean hidden) {}
 
     /**
+     * The next version's text and what changed in it.
      * @param text the next version's text
      * @param fromVersion the version it was made from
      * @param version the new version
@@ -56,6 +57,7 @@ public final class SutraLayoutEditor {
     private final PositionalYamlReader reader = new PositionalYamlReader();
 
     /**
+     * Applies a new order and sizes of the panels to a Sutra's text, leaving the rest of the text as written.
      * @param source the Sutra's text (valid)
      * @param placements the panels in their new order, each with its column and sizes; panels not listed keep theirs
      *     and their place

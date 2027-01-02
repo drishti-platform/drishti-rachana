@@ -38,6 +38,7 @@ public final class ProtocolHttp {
     private final Map<String, Open> streams = new ConcurrentHashMap<>();
 
     /**
+     * Serves a protocol host over HTTP.
      * @param host the routes
      * @param closed whether the server is shutting down (open streams end)
      */
@@ -46,6 +47,7 @@ public final class ProtocolHttp {
         this.closed = closed;
     }
 
+    /** The host whose routes are served. */
     public ProtocolHost host() {
         return host;
     }

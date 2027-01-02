@@ -16,6 +16,7 @@ from .mcp_stream import ToolError
 
 
 class FakeSajhaStreams:
+    """A test double of SAJHA's stream tools, in memory."""
     def __init__(self, *, max_state_rows: int = 200, max_events: int = 200, retention: int = 1000, wait_cap: float = 0.0,
                  tick: Optional[Callable[[], None]] = None) -> None:
         self.max_state_rows, self.max_events, self.retention = max_state_rows, max_events, retention
@@ -31,9 +32,11 @@ class FakeSajhaStreams:
         self.busy = False                        # reads answer retry_after_ms
 
     def feed(self, tool: str, key_field: str = "$.id") -> None:
+        """Declares a feed that the given tool name reads."""
         self.feeds[tool] = {"key_field": key_field, "log": [], "state": {}, "first": 1, "last": 0}
 
     def publish(self, tool: str, data: dict, tombstone: bool = False) -> int:
+        """Appends an event to a feed and returns its sequence number; a tombstone removes the key."""
         with self.lock:
             f = self.feeds[tool]
             f["last"] += 1
@@ -63,11 +66,13 @@ class FakeSajhaStreams:
             f.update(log=[], first=1, last=0)
 
     def expire_all(self) -> None:
+        """Drops every subscription, as a server restart would."""
         with self.lock:
             self.subs.clear()
 
     # ---- the client surface --------------------------------------------------------------------------------------------------------
     def call_tool(self, name: str, arguments: dict) -> dict:
+        """Answers a stream tool call as SAJHA would, waiting up to wait_ms when asked."""
         if self.tick:
             self.tick()
         if name == "sajha_stream_read" and self.wait_cap > 0 and arguments.get("wait_ms") and (arguments.get("mode") or "events") == "events":
@@ -174,6 +179,7 @@ class ScriptedClient:
         self.script, self.i, self.calls = list(script), 0, []
 
     def call_tool(self, name: str, arguments: dict) -> dict:
+        """Returns the next scripted answer; fails on a call that was not scripted."""
         self.calls.append((name, dict(arguments)))
         if self.i >= len(self.script):
             raise AssertionError(f"unscripted call {name}")

@@ -32,6 +32,7 @@ public record Page(String title, List<Crumb> breadcrumb, String section, List<No
     public static final int MAX_NOTICES = 8;
     public static final int MAX_TOOLS = 12;
 
+    /** The lists copied; empty when null. */
     public Page {
         breadcrumb = breadcrumb == null ? List.of() : List.copyOf(breadcrumb);
         notices = notices == null ? List.of() : List.copyOf(notices);

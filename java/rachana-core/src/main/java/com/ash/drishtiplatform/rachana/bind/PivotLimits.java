@@ -10,12 +10,14 @@ package com.ash.drishtiplatform.rachana.bind;
  */
 public record PivotLimits(Boolean enabled, Integer maxRecords, String switchName) {
 
+    /** Left null: pivots are on, at most 50,000 records, and the switch is named {@code pivot.enabled}. */
     public PivotLimits {
         enabled = enabled == null || enabled;
         maxRecords = maxRecords == null || maxRecords <= 0 ? 50_000 : maxRecords;
         switchName = switchName == null ? "pivot.enabled" : switchName;
     }
 
+    /** Pivots on with the default bounds. */
     public static PivotLimits defaults() {
         return new PivotLimits(null, null, null);
     }

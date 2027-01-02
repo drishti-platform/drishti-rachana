@@ -75,10 +75,12 @@ public final class ActionContracts {
             this(name, mode, label, input, outputAs, output, requires, confirm, approval, More.NONE);
         }
 
+        /** Whether the action changes data ({@code mode: write}). */
         public boolean write() {
             return "write".equals(mode);
         }
 
+        /** Whether the action works a result out without changing data ({@code mode: compute}). */
         public boolean compute() {
             return "compute".equals(mode);
         }

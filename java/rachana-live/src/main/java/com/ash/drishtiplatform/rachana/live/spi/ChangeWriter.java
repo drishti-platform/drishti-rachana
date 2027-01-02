@@ -22,6 +22,7 @@ public interface ChangeWriter {
 
     /** The source will never take this change: no further tries. */
     final class Refused extends Exception {
+        /** A write the source refuses, for this reason. */
         public Refused(String reason) {
             super(reason, null, false, false);
         }

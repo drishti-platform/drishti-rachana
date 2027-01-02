@@ -141,6 +141,7 @@ public final class Subscription implements AutoCloseable {
         return recovered;
     }
 
+    /** The table subscribed to. */
     public String table() {
         return table;
     }

@@ -23,6 +23,7 @@ import java.util.Map;
  */
 public final class NdjsonRows {
 
+    /** The media type of newline-delimited JSON. */
     public static final String MEDIA = "application/x-ndjson";
 
     private NdjsonRows() {}

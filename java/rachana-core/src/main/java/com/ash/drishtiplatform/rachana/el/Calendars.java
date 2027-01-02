@@ -34,6 +34,7 @@ public final class Calendars {
     /** Turns a calendar's name into the calendar; an {@link IllegalArgumentException} with words for a name it does not know. */
     @FunctionalInterface
     public interface Resolver {
+        /** The business-day calendar a spec names ({@code NYC}, or {@code NYC+LON}); an unknown spec is the implementation's to refuse. */
         Calendar resolve(String spec);
     }
 

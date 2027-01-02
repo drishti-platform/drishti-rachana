@@ -32,6 +32,7 @@ def _describe(files: dict[str, str], source: str) -> dict:
 
 
 def read_library(path: Path) -> dict:
+    """A library folder or .rlib read into its name and text files."""
     files: dict[str, str] = {}
     if path.is_dir():
         for f in sorted(path.rglob("*")):
@@ -50,6 +51,7 @@ def read_library(path: Path) -> dict:
 
 
 def find_libraries(path: Path, problems: list[str]) -> list[dict]:
+    """The libraries at a path: itself, or each child that is one. What cannot be read is added to problems."""
     if not path.exists():
         problems.append(f"no such library path: {path}")
         return []
@@ -79,6 +81,7 @@ def _identity(lib: dict):
 
 
 def project_libraries(root: Path, extra: Iterable[str] = (), env: Optional[dict] = None) -> tuple[list[dict], list[str]]:
+    """The libraries a project is offered (its own, the extra paths, RACHANA_LIBS, the bundled ones) and the problems found."""
     env = os.environ if env is None else env
     problems: list[str] = []
     seen: dict[str, dict] = {}
@@ -101,4 +104,5 @@ def project_libraries(root: Path, extra: Iterable[str] = (), env: Optional[dict]
 
 
 def bundle_files(libraries: Iterable[dict]) -> dict[str, str]:
+    """The libraries as the files map the compiler takes (rachana_libs/<name>/...)."""
     return {f"rachana_libs/{l['name']}/{n}": t for l in libraries for n, t in l["files"].items()}

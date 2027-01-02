@@ -230,6 +230,7 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** A rule that must hold; {@code severity} error stops the draft, warn is said and kept. */
     public record Rule(FormExpr rule, String message, String severity, List<String> fields) {
+        /** Whether the rule refuses the form; a {@code warn} rule only tells. */
         public boolean error() {
             return !"warn".equals(severity);
         }
@@ -240,6 +241,7 @@ public record Form(String title, String key, String edit, String create, String 
 
     /** What is wrong with a value or a rule, in plain words. */
     public record Issue(String field, String message, String severity) {
+        /** Whether the finding refuses the form; a {@code warn} one only tells. */
         public boolean error() {
             return !"warn".equals(severity);
         }
@@ -934,6 +936,7 @@ public record Form(String title, String key, String edit, String create, String 
         return out;
     }
 
+    /** The field of this id. */
     public Optional<Field> field(String id) {
         return fields.stream().filter(f -> f.id().equals(id)).findFirst();
     }

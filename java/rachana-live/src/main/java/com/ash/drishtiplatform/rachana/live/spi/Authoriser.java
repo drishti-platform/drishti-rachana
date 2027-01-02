@@ -53,8 +53,10 @@ public interface Authoriser {
 
     /** An edit decision. */
     sealed interface Decision permits Decision.Allow, Decision.Refuse {
+        /** The request is allowed. */
         record Allow() implements Decision {}
 
+        /** The request is refused, for this reason. */
         record Refuse(String reason) implements Decision {}
     }
 
@@ -62,11 +64,13 @@ public interface Authoriser {
     final class Refusal extends Exception {
         private final boolean unknown;
 
+        /** A refusal; {@code unknown} makes it read as "no such table" to the caller. No stack trace is kept. */
         public Refusal(String reason, boolean unknown) {
             super(reason, null, false, false);
             this.unknown = unknown;
         }
 
+        /** Whether the caller is told the table does not exist. */
         public boolean unknown() {
             return unknown;
         }

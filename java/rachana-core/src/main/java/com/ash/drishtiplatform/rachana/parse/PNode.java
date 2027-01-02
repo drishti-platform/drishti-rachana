@@ -20,28 +20,34 @@ import java.util.Map;
  */
 public record PNode(Object value, int line, int column) {
 
+    /** The entries of a mapping; empty for another node. */
     @SuppressWarnings("unchecked")
     public Map<String, PNode> map() {
         return value instanceof Map<?, ?> m ? (Map<String, PNode>) m : Map.of();
     }
 
+    /** The items of a list; empty for another node. */
     @SuppressWarnings("unchecked")
     public List<PNode> list() {
         return value instanceof List<?> l ? (List<PNode>) l : List.of();
     }
 
+    /** Whether this is a mapping. */
     public boolean isMap() {
         return value instanceof Map;
     }
 
+    /** Whether this is a list. */
     public boolean isList() {
         return value instanceof List;
     }
 
+    /** Whether this is neither a mapping nor a list. */
     public boolean isScalar() {
         return !isMap() && !isList();
     }
 
+    /** The scalar as text; null for a mapping, a list or no value. */
     public String text() {
         return value == null || !isScalar() ? null : value.toString();
     }

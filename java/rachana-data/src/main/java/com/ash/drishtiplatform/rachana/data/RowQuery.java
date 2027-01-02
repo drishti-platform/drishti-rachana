@@ -36,6 +36,7 @@ public final class RowQuery {
 
     /** Default limits (section 13). */
     public static final int PAGE_ROWS = 10_000;
+    /** The most levels of a filter tree. */
     public static final int FILTER_DEPTH = 32;
 
     private static final Set<String> FIELDS = Ordered.set("columns", "filter", "sort", "limit", "cursor", "offset", "group", "asOf", "params", "sample",
@@ -203,6 +204,7 @@ public final class RowQuery {
         return cursorOffset(cursor, cursorKey(name, epoch, doc));
     }
 
+    /** The column of a schema; refused when the table has none of that name. */
     public static TableSchema.Column column(TableSchema s, String c) {
         TableSchema.Column col = s.column(c);
         if (col == null) {
@@ -212,6 +214,7 @@ public final class RowQuery {
         return col;
     }
 
+    /** Orders rows by the sort asked, then by the key so the order is total. */
     public static Comparator<Map<String, Object>> order(TableSchema s, List<Object> sort) {
         List<Object> keys = new ArrayList<>(sort);
         for (String k : s.key()) {

@@ -23,6 +23,7 @@ public record ArgValues(Map<String, String> raw) {
     /** The longest value a request may carry for one argument. */
     public static final int MAX_VALUE = ControlValues.MAX_VALUE;
 
+    /** The values as sent, copied and unmodifiable. */
     public ArgValues {
         raw = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(raw));
     }

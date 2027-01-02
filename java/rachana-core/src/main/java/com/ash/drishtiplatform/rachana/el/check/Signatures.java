@@ -33,10 +33,12 @@ public final class Signatures {
 
     /** A parameter: its name, type, default text (null: required), keyword-only, variadic. */
     public record Param(String name, String type, String defaultText, boolean keywordOnly, boolean variadic) {
+        /** Whether a call may leave it out: it has a default or repeats. */
         public boolean optional() {
             return defaultText != null || variadic;
         }
 
+        /** The parameter as JSON-ready keys. */
         public Map<String, Object> toMap() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", name);
@@ -63,6 +65,7 @@ public final class Signatures {
      */
     public record Signature(String name, String family, String runs, String signature, List<Param> params, String returns, List<String> scopes,
             String status, String since, String description, List<Example> examples, Map<String, String> edgeCases) {
+        /** The lists are copied. */
         public Signature {
             params = List.copyOf(params);
             scopes = List.copyOf(scopes);
@@ -70,10 +73,12 @@ public final class Signatures {
             edgeCases = Collections.unmodifiableMap(new LinkedHashMap<>(edgeCases));
         }
 
+        /** Whether the function is implemented, not only declared. */
         public boolean built() {
             return BUILT.equals(status);
         }
 
+        /** Whether it reduces many values to one. */
         public boolean aggregate() {
             return "aggregate".equals(family);
         }
@@ -83,14 +88,17 @@ public final class Signatures {
             return params.stream().anyMatch(p -> "aggregate".equals(p.type()));
         }
 
+        /** Whether an expression of this scope may call it. */
         public boolean allowedIn(Scope s) {
             return scopes.contains(s.word());
         }
 
+        /** The parameter of this name. */
         public Optional<Param> param(String name) {
             return params.stream().filter(p -> p.name().equals(name)).findFirst();
         }
 
+        /** The signature as JSON-ready keys. */
         public Map<String, Object> toMap() {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("name", name);
@@ -131,14 +139,17 @@ public final class Signatures {
         return Shipped.INSTANCE;
     }
 
+    /** The signature of a function name. */
     public Optional<Signature> function(String name) {
         return Optional.ofNullable(byName.get(name));
     }
 
+    /** Every signature, in catalogue order. */
     public List<Signature> all() {
         return List.copyOf(byName.values());
     }
 
+    /** The names of every function. */
     public Set<String> names() {
         return byName.keySet();
     }

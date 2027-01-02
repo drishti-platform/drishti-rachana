@@ -33,6 +33,7 @@ public final class EffectsReader {
     private final String file;
     private final List<SutraProblem> problems;
 
+    /** Problems are added to the list given. */
     public EffectsReader(String file, List<SutraProblem> problems) {
         this.file = file;
         this.problems = problems;

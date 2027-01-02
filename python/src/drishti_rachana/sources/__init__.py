@@ -44,9 +44,11 @@ class Reader:
 
     @property
     def name(self) -> str:
+        """The table's name."""
         return self.t.name
 
     def schema(self, caller: Any = None) -> dict:
+        """The table's schema as this caller sees it, masked columns marked."""
         masked = rights.masked_for(self.sources.decl, self.t, caller)
         cols = []
         for c in self.t.columns:
@@ -62,6 +64,7 @@ class Reader:
         return doc
 
     def page(self, q: dict, caller: Any = None) -> Any:
+        """One page of rows for this caller: rights applied, limits enforced, the read logged."""
         started = time.monotonic()
         who = rights.caller_id(caller)
         code, count = "ok", None
@@ -128,6 +131,7 @@ class Sources:
             self.readers[name] = Reader(self, impl)
 
     def mask_reasons(self) -> dict[str, str]:
+        """The words shown for each reason a column is masked."""
         words = {}
         for t in self.decl.tables.values():
             for c in t.columns:
@@ -185,6 +189,7 @@ class Sources:
             log.warning("audit hook failed; read %s", json.dumps(line, sort_keys=True))
 
     def close(self) -> None:
+        """Closes the connection pools."""
         for e in self.engines.values():
             if isinstance(e, SqlSource):
                 e.close()

@@ -61,6 +61,7 @@ public final class ElBudget {
         /** The defaults of SPEC 4.12. */
         public static final Bounds DEFAULTS = new Bounds(MAX_STEPS, MAX_CELLS, MAX_TEXT, MAX_DEPTH);
 
+        /** Refuses a bound below 1 or above the default: a host may only lower them. */
         public Bounds {
             check("rachana.max-steps", steps, MAX_STEPS);
             check("rachana.max-cells", cells, MAX_CELLS);

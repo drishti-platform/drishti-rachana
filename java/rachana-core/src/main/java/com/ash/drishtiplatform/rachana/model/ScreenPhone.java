@@ -35,6 +35,7 @@ public record ScreenPhone(List<String> order, String defaultTier, String summary
             "figures", Ordered.set("kv", "status"),
             "tab", Set.of("tabs"));
 
+    /** The order copied; empty when null. */
     public ScreenPhone {
         order = order == null ? List.of() : List.copyOf(order);
     }

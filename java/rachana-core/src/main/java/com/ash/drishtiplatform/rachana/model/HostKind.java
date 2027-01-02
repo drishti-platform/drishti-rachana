@@ -43,11 +43,13 @@ public record HostKind(String kind, String label, Map<String, Option> options, L
 
     /** One option of the kind: its type, whether it must be written, the closed list of a text's values, the bounds of a number. */
     public record Option(String type, boolean required, List<String> values, java.math.BigDecimal min, java.math.BigDecimal max, String doc) {
+        /** The values copied; none when null. */
         public Option {
             values = values == null ? List.of() : List.copyOf(values);
         }
     }
 
+    /** The options and events copied. */
     public HostKind {
         options = Ordered.copy(options);
         events = List.copyOf(events);

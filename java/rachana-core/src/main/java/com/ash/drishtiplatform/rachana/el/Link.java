@@ -13,6 +13,7 @@ package com.ash.drishtiplatform.rachana.el;
  */
 public record Link(String id, String kind, String label) {
 
+    /** The label when there is one, else the id. */
     public String display() {
         return label == null || label.isBlank() ? id : label;
     }

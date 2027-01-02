@@ -33,6 +33,7 @@ public final class ProtocolHost {
     private volatile java.util.function.Function<Object, Map<String, Object>> links;
 
     /**
+     * A host that serves the tables of these providers.
      * @param base the base address the host's documents name ({@code /dash/data/v1}); "" for none
      * @param providers the providers, asked in this order
      */
@@ -109,6 +110,7 @@ public final class ProtocolHost {
         return providers.remove(provider);
     }
 
+    /** The base address the host's documents name. */
     public String base() {
         return base;
     }

@@ -63,18 +63,22 @@ public final class LiveTables implements TableProvider, AutoCloseable {
             this(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, 100_000);
         }
 
+        /** These options with another shortest time between two flushes, in milliseconds. */
         public Options withFlushMs(long ms) {
             return new Options(ms, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
+        /** These options with another number of rows held for a window. */
         public Options withWindowCapacity(int n) {
             return new Options(flushMs, n, maxIndexes, maxSnapshotRows, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
+        /** These options with another bound of a snapshot's rows. */
         public Options withMaxSnapshotRows(int n) {
             return new Options(flushMs, windowCapacity, maxIndexes, n, indexTtlMs, idleCloseMs, log, upkeepMs, tombs);
         }
 
+        /** These options with another idle time before a table is closed, in milliseconds. */
         public Options withIdleCloseMs(long ms) {
             return new Options(flushMs, windowCapacity, maxIndexes, maxSnapshotRows, indexTtlMs, ms, log, upkeepMs, tombs);
         }
@@ -130,6 +134,7 @@ public final class LiveTables implements TableProvider, AutoCloseable {
             }));
     private static final int GONE = 10_000;
 
+    /** Serves the tables the resolver names; null options take the defaults, a null clock is UTC. */
     public LiveTables(Resolver resolver, Options options, Clock clock) {
         this.resolver = resolver;
         this.options = options == null ? Options.DEFAULTS : options;

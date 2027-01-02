@@ -35,6 +35,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
     public record Scope(java.util.Map<String, Node> events, Node parent, Object src) {
         public static final Scope NONE = new Scope(java.util.Map.of(), null, null);
 
+        /** No events when null. */
         public Scope {
             events = events == null ? java.util.Map.of() : events;
         }
@@ -45,16 +46,19 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         }
     }
 
+    /** No control values and no scope when null. */
     public EvalContext {
         ctl = ctl == null ? java.util.Map.of() : ctl;
         scope = scope == null ? Scope.NONE : scope;
     }
 
+    /** A context without a clock for live figures. */
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today,
             Scope scope, Locals locals) {
         this(root, row, index, formats, ctl, today, scope, locals, null);
     }
 
+    /** A context with no local names (lambda parameters or lets). */
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today,
             Scope scope) {
         this(root, row, index, formats, ctl, today, scope, null);
@@ -65,6 +69,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         return new EvalContext(root, row, index, formats, ctl, today, scope, locals, next);
     }
 
+    /** A context with the default scope. */
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl, java.time.LocalDate today) {
         this(root, row, index, formats, ctl, today, Scope.NONE);
     }
@@ -87,10 +92,12 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         return Node.missing();
     }
 
+    /** A context with control values whose today is not set. */
     public EvalContext(Node root, Object row, int index, Formats formats, java.util.Map<String, Object> ctl) {
         this(root, row, index, formats, ctl, null);
     }
 
+    /** A context with no control values. */
     public EvalContext(Node root, Object row, int index, Formats formats) {
         this(root, row, index, formats, java.util.Map.of());
     }
@@ -100,6 +107,7 @@ public record EvalContext(Node root, Object row, int index, Formats formats, jav
         return new EvalContext(root, row, index, formats, ctl, date, scope, locals, budget);
     }
 
+    /** A context over a record, outside any row. */
     public static EvalContext of(Node root, Formats formats) {
         return new EvalContext(root, null, -1, formats);
     }

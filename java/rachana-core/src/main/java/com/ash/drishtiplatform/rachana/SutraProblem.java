@@ -44,6 +44,7 @@ public record SutraProblem(String code, String severity, String message, SourceL
      */
     public record Range(int line, int column, int offset, int endLine, int endColumn, int endOffset) {}
 
+    /** Defaults: no severity means {@code error}. */
     public SutraProblem {
         severity = severity == null ? ERROR : severity;
     }

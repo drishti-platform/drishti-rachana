@@ -28,6 +28,7 @@ public final class FigureMarks {
 
     /** Where a mark shows on the Sutras of a kind ({@code Match.kind}): strip items and kv/table columns by their bind, panels by their id. */
     public record Place(String kind, List<String> binds, List<String> panels) {
+        /** The lists copied; empty when null. */
         public Place {
             binds = binds == null ? List.of() : List.copyOf(binds);
             panels = panels == null ? List.of() : List.copyOf(panels);
@@ -36,6 +37,7 @@ public final class FigureMarks {
 
     /** One marked item: its places, shown as {@link #TEXT} or, when {@code hidden}, left out. */
     public record Mark(String id, boolean hidden, List<Place> places) {
+        /** The places copied; empty when null. */
         public Mark {
             places = places == null ? List.of() : List.copyOf(places);
         }
@@ -75,6 +77,7 @@ public final class FigureMarks {
         return of(all);
     }
 
+    /** The marks, in the order declared. */
     public List<Mark> marks() {
         return marks;
     }

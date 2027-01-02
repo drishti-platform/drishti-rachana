@@ -17,7 +17,9 @@ import java.util.Map;
 @FunctionalInterface
 public interface AuditSink {
 
+    /** Records nothing. */
     AuditSink NONE = e -> { };
 
+    /** Takes one audit event; must not block. */
     void record(Map<String, Object> event);
 }

@@ -174,6 +174,7 @@ public final class Formats {
         return t.since().containsKey(name) ? t.since().get(name) : t.all().containsKey(name) ? "1.0" : null;
     }
 
+    /** The bundled format names with no override file. */
     public static Formats defaults() {
         return load(null);
     }
@@ -199,10 +200,12 @@ public final class Formats {
         }
     }
 
+    /** Whether a format of this name is known at this table's level. */
     public boolean has(String name) {
         return specs().containsKey(name);
     }
 
+    /** The names known at this table's level. */
     public Set<String> names() {
         return specs().keySet();
     }

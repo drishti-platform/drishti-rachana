@@ -66,6 +66,7 @@ public final class ArrowRows {
 
     /** Rows per record batch (PROTOCOL 13 {@code arrowBatchRows}). */
     public static final int BATCH_ROWS = 65_536;
+    /** The media type of an Arrow stream. */
     public static final String MEDIA = "application/vnd.apache.arrow.stream";
     private static final String MASK = "$masked";
     private static final String REASON = "$reason";

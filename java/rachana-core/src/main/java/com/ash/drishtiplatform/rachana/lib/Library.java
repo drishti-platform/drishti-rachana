@@ -441,6 +441,7 @@ public final class Library {
         return functions;
     }
 
+    /** The names of the fragments the library holds. */
     public Set<String> fragmentNames() {
         return fragments.keySet();
     }
@@ -496,6 +497,7 @@ public final class Library {
         return v == null ? new java.util.TreeSet<>() : new java.util.TreeSet<>(v.keySet());
     }
 
+    /** A fragment of this name and major version. */
     public Optional<SutraBlocks.Block> fragment(String fragment, int major) {
         TreeMap<Integer, SutraBlocks.Block> v = fragments.get(fragment);
         return Optional.ofNullable(v == null ? null : v.get(major));

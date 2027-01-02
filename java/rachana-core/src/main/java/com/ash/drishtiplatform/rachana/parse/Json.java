@@ -43,10 +43,12 @@ public final class Json {
             this.column = column;
         }
 
+        /** The 1-based line of the error. */
         public int line() {
             return line;
         }
 
+        /** The 1-based column of the error. */
         public int column() {
             return column;
         }

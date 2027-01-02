@@ -33,6 +33,7 @@ def claims_of(caller: Any) -> dict:
 
 
 def caller_id(caller: Any) -> str:
+    """The caller's id from its claims, or '' when anonymous."""
     c = claims_of(caller)
     for k in ("id", "sub", "user", "user_id"):
         if c.get(k):
@@ -41,10 +42,12 @@ def caller_id(caller: Any) -> str:
 
 
 def needs_caller(t: Table, mode: str) -> bool:
+    """Whether the table can only be read with a signed-in caller."""
     return mode == "caller" or t.row_rule is not None
 
 
 def require_caller(t: Table, mode: str, caller: Any) -> None:
+    """Raises rdp.auth.required when the table needs a caller and none is signed in."""
     if needs_caller(t, mode) and not caller_id(caller):
         raise ProtocolError("rdp.auth.required", f"{t.name} is read with the reader's own rights: sign in first", table=t.name)
 
@@ -98,6 +101,7 @@ def masked_for(decl: Declaration, t: Table, caller: Any) -> dict[str, str]:
 
 
 def mask_token(reason: str) -> dict:
+    """What a masked cell holds: no value, only the reason."""
     return {"$masked": True, "reason": reason}
 
 

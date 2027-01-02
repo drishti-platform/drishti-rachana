@@ -225,6 +225,7 @@ public final class Profile {
             return this;
         }
 
+        /** The profile as described so far. */
         public Profile build() {
             return new Profile(name, functions, formatFiles, calendars, keys, panelKinds, sourceForms, formSave, fragments, hostKinds);
         }

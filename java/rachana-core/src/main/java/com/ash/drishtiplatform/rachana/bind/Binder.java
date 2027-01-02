@@ -115,6 +115,7 @@ public final class Binder {
                 String.valueOf(e.getMessage()), true, p.span().orElse(null), p.height().orElse(null));
     }
 
+    /** One panel bound to its data. A failure stays inside the panel (state {@code error}); the page is not lost. */
     public PanelView bind(Panel p, BindContext c) {
         String title;
         RuntimeException overBudget = null;
@@ -272,6 +273,7 @@ public final class Binder {
         return cell;
     }
 
+    /** One table cell of a row: the value, its text by the column's format and its tone; {@code path} is where it sits in the view. */
     public Cell cell(Column col, EvalContext ctx, String path) {
         Expr e = el.compile(col.bind());
         Object v = e.eval(ctx);
@@ -329,11 +331,13 @@ public final class Binder {
                 || last.length() > 2 && (last.endsWith("Id") || last.endsWith("Ref") || last.endsWith("_id"));
     }
 
+    /** The view of a link, its kind taken from the catalogue when the link names none; null when no kind is known for the id. */
     public LinkView linkView(Link l) {
         String kind = l.kind() != null ? l.kind() : catalog.kindOf(l.id()).orElse(null);
         return kind == null ? null : linkView(kind, l.id());
     }
 
+    /** The view of a link to an entity of a known kind. */
     public LinkView linkView(String kind, String id) {
         return new LinkView(kind, id, catalog.codeFor(kind));
     }

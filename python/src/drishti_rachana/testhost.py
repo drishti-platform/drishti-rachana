@@ -23,6 +23,7 @@ from .server import DataHost, _STATUS
 
 
 class TestHost:
+    """A Data Protocol host with sample tables for client tests, on a local port."""
     __test__ = False   # not a pytest class
 
     def __init__(self, port: int = 0, base: str = "/rdp/v1") -> None:
@@ -137,18 +138,22 @@ class TestHost:
 
     @property
     def url(self) -> str:
+        """The base address of the protocol."""
         return f"http://127.0.0.1:{self.server.server_address[1]}{self.base}"
 
     def serve_forever(self) -> None:
+        """Serves until closed."""
         self.server.serve_forever()
 
     def close(self) -> None:
+        """Stops the ticking and the server."""
         self.stop.set()
         self.server.shutdown()
         self.server.server_close()
 
 
 def main(argv=None) -> int:
+    """Runs the test host from the command line."""
     ap = argparse.ArgumentParser(prog="python -m drishti_rachana.testhost")
     ap.add_argument("--port", type=int, default=0)
     ap.add_argument("--base", default="/rdp/v1")

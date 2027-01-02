@@ -109,7 +109,9 @@ public final class Effects {
 
     /** The options a panel of a host kind keeps (language level 1.4, SPEC 2.11.14): its manifest, its options as written, its effect lists. */
     public static final String HOST_KIND = "$hostKind";
+    /** The compiled option that keeps a host kind's own options. */
     public static final String HOST_OPTIONS = "$hostOptions";
+    /** The compiled option that keeps a host kind's {@code on:}. */
     public static final String HOST_ON = "$hostOn";
 
     /** The panel option of the actions read once per row of a table or a ladder (language level 1.4, SPEC 2.11.10). */

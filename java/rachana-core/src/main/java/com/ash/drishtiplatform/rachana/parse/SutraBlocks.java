@@ -63,6 +63,7 @@ public final class SutraBlocks {
      */
     public record Block(String name, int version, String text, Map<String, String> params, String file, String path) {
 
+        /** A block from a file that is also its source. */
         public Block(String name, int version, String text, Map<String, String> params, String file) {
             this(name, version, text, params, file, file);
         }
@@ -324,7 +325,7 @@ public final class SutraBlocks {
         /** The words after "needs Rachana N; " in a level refusal ({@link com.ash.drishtiplatform.rachana.profile.Grammar#levelWords}); null: the host's. */
         java.util.function.UnaryOperator<String> levelWords;
 
-        /** @param columns the columns (name to type) of the table an expression gives, or null when unknown; null for none known */
+        /** The columns of the table an expression gives. @param columns the columns (name to type) of the table an expression gives, or null when unknown; null for none known */
         public Calls(java.util.function.Function<String, Map<String, String>> columns) {
             this.columns = columns;
         }

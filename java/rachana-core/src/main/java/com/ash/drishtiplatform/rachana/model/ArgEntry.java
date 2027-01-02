@@ -35,6 +35,7 @@ public record ArgEntry(String id, String type, Object dflt, boolean required, Li
     /** The prefix of a request parameter that carries an argument's value. */
     public static final String PREFIX = "args.";
 
+    /** No options when null; copied. */
     public ArgEntry {
         options = options == null ? List.of() : List.copyOf(options);
     }

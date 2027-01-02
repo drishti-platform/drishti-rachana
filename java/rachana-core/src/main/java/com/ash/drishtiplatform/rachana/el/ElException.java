@@ -14,6 +14,7 @@ public class ElException extends RachanaException {
     private final int position;
     private final int end;
 
+    /** A syntax error at a 0-based offset in the expression. */
     public ElException(String message, int position) {
         this(message, position, -1);
     }
@@ -32,6 +33,7 @@ public class ElException extends RachanaException {
         this.end = end;
     }
 
+    /** An error with this code and no place in the text. */
     public ElException(RachanaCode code, String message) {
         super(code, message);
         this.position = -1;

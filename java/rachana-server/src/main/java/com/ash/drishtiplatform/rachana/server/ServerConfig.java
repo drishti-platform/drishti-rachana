@@ -39,18 +39,27 @@ public final class ServerConfig {
     public static final class Invalid extends Exception {
         private final List<String> problems;
 
+        /** A configuration refused, with every problem found. */
         public Invalid(List<String> problems) {
             super(String.join("\n", problems), null, false, false);
             this.problems = List.copyOf(problems);
         }
 
+        /** Every problem, in the order found. */
         public List<String> problems() {
             return problems;
         }
     }
 
     /** How a caller is known: nobody (loopback only), a users file, or a header a trusted reverse proxy sets. */
-    public enum AuthMode { NONE, USERS, HEADER }
+    public enum AuthMode {
+        /** No sign-in: every caller is anonymous. */
+        NONE,
+        /** Sign-in against the users file. */
+        USERS,
+        /** The caller is named by a header set by a trusted proxy. */
+        HEADER
+    }
 
     /** Where and how the server listens. */
     public record Http(String bind, int port, List<String> origins, boolean cookieSecure, long sessionIdleMs, long sessionMaxMs, int maxBody) {}
@@ -82,6 +91,7 @@ public final class ServerConfig {
     public record Table(String name, String title, List<String> key, Path file, Jdbc jdbc, String query, Map<String, Object> params,
             Rest rest, long refreshMs, long timeoutMs, int maxRows, List<Map<String, Object>> columns, String where) {
 
+        /** Where a table's rows come from, in words. */
         public String source() {
             return file != null ? "file " + file : jdbc != null ? jdbc.toString() : String.valueOf(rest);
         }
@@ -154,14 +164,17 @@ public final class ServerConfig {
         this.access = access;
     }
 
+    /** The configuration file. */
     public Path file() {
         return file;
     }
 
+    /** The HTTP settings. */
     public Http http() {
         return http;
     }
 
+    /** The project served. */
     public Project project() {
         return project;
     }
@@ -186,14 +199,17 @@ public final class ServerConfig {
         return drivers;
     }
 
+    /** The declared tables by name. */
     public Map<String, Table> tables() {
         return tables;
     }
 
+    /** How callers sign in. */
     public Auth auth() {
         return auth;
     }
 
+    /** What each caller may read and write. */
     public Access access() {
         return access;
     }

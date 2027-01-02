@@ -34,6 +34,7 @@ public record RachanaOptions(long expressionCacheSize, ElLimits expressionLimits
         this(expressionCacheSize, expressionLimits, formatsFile, formatFiles, regexLimits, ElBudget.Bounds.DEFAULTS);
     }
 
+    /** Fills the defaults and refuses a setting out of range with an {@code IllegalArgumentException} that names it. */
     public RachanaOptions {
         if (expressionCacheSize < 1) {
             throw new IllegalArgumentException("the expression cache holds at least one entry, not " + expressionCacheSize);

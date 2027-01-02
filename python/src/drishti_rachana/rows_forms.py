@@ -24,6 +24,7 @@ _DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?\Z")
 
 
 def arrow_available() -> bool:
+    """Whether pyarrow can be imported, so Arrow answers can be served."""
     try:
         import pyarrow  # noqa: F401
     except ImportError:

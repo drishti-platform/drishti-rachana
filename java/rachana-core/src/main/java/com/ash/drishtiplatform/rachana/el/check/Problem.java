@@ -35,10 +35,12 @@ public record Problem(String code, String level, String message, String fix, int
      */
     public static final String SIGN_POWER = "RCH-2091";
 
+    /** Whether it stops the expression, not a warning. */
     public boolean error() {
         return ERROR.equals(level);
     }
 
+    /** The problem as JSON-ready keys. */
     public Map<String, Object> toMap() {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("code", code);

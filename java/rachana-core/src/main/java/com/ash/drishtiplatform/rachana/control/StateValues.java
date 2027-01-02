@@ -28,6 +28,7 @@ public record StateValues(Map<String, String> raw) {
     /** The longest parameter name ({@code state.} and the id, a fragment's private state {@code <as>.<name>}) a request may carry. */
     public static final int MAX_KEY = 90;
 
+    /** The values as sent, copied and unmodifiable. */
     public StateValues {
         raw = java.util.Collections.unmodifiableMap(new LinkedHashMap<>(raw));
     }

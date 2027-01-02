@@ -44,6 +44,7 @@ public final class SutraPivotEditor {
     private final PositionalYamlReader reader = new PositionalYamlReader();
 
     /**
+     * The text with one panel's pivot replaced by the arrangement.
      * @param source the Sutra's text (valid)
      * @param panelId the table or ladder whose pivot changes
      * @param arrangement the new arrangement ({@link PivotSpec#arrangement}): rows, columns, values, filters, heat, chart

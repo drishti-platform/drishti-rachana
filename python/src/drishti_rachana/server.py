@@ -36,6 +36,7 @@ _STATUS = {"rdp.auth.required": 401, "rdp.forbidden": 403, "rdp.table.unknown": 
 
 @dataclass
 class Response:
+    """An HTTP answer of the data host, independent of the web framework."""
     status: int
     body: bytes
     content_type: str = "application/json"
@@ -401,12 +402,14 @@ class DataHost:
     def add_table(self, name: str, source: Callable[[], list[dict]] | list[dict], key: Optional[list[str]] = None,
                   title: Optional[str] = None, schema: Optional[dict] = None, epoch: Optional[str] = None,
                   notices: Optional[list[dict]] = None) -> _Table:
+        """Serves rows (a list, or a function read on request) as a table; returns the table."""
         t = self.tables[name] = _Table(name, source, key, title, schema, epoch)
         t.notices = list(notices or [])
         t.record()
         return t
 
     def publish(self, name: str, patch: dict) -> None:
+        """Applies a patch to a table and sends it to its subscribers."""
         self._table(name).apply(patch)
 
     def set_live(self, name: str, source: Callable[[], Iterator]) -> None:

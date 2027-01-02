@@ -286,6 +286,7 @@ public final class Ops {
         return out;
     }
 
+    /** The operations as the maps that {@code fromJson} reads back. */
     public static List<Map<String, Object>> toJson(List<? extends Op> ops) {
         List<Map<String, Object>> out = new ArrayList<>();
         ops.forEach(o -> out.add(toJson(o)));

@@ -27,10 +27,12 @@ public interface ChangeSink {
         /** the host decided against it (terminal). */ REJECTED,
         /** the source would not take it after every try (terminal). */ FAILED;
 
+        /** The lower-case word sent on the wire. */
         public String wire() {
             return name().toLowerCase(Locale.ROOT);
         }
 
+        /** The state a wire word names; throws for another word. */
         public static State of(String s) {
             return valueOf(s.toUpperCase(Locale.ROOT));
         }
@@ -50,6 +52,7 @@ public interface ChangeSink {
     /** What the sink tells the engine when an entry moves: the entry and the audit event it makes ({@code write-sent}, …). */
     @FunctionalInterface
     interface Listener {
+        /** Tells the sink what happened to a pending change and who decided it. */
         void changed(Entry entry, String event, String decidedBy);
     }
 

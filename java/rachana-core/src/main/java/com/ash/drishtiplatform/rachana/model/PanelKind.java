@@ -13,19 +13,30 @@ import java.util.Set;
  * so the validator can reject a Sutra before it ever meets data.
  */
 public enum PanelKind {
+    /** A record's fields as label and value. */
     KV(Set.of(), Ordered.set("rows", "columns", "fields")),
+    /** Rows as a table. */
     TABLE(Set.of("rows"), Ordered.set("totalLabel", "totalFrom", "limit", "moreLabel", "link", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty",
             "row-actions", "caption")),
+    /** One tab for each item of {@code each}. */
     TABS(Set.of("each"), Ordered.set("tabTitle", "layout", "tabIcon")),
+    /** A line chart. */
     LINE(Set.of(), Ordered.set("rows", "source", "x", "y", "mark", "footer", "unit", "fmt", "step", "values", "labels", "layers", "by")),
+    /** A filled area over {@code x}. */
     AREA(Set.of("rows"), Ordered.set("x", "series", "limit", "limitLabel", "unit")),
     /** Bars, one per row; {@code shape: donut} draws the same rows as a ring of shares of their total. */
     HBAR(Set.of("rows"), Ordered.set("label", "value", "fmt", "tone", "shape")),
+    /** Rows of labelled amounts, with a total. */
     LADDER(Set.of("rows"), Ordered.set("totalLabel", "highlight", "search", "pivot", "children", "expand", "levels", "crumb", "root", "empty", "row-actions", "caption")),
+    /** The entity's links to others. */
     LINKS(Set.of(), Set.of()),
+    /** Fields as status marks. */
     STATUS(Set.of(), Set.of("fields")),
+    /** Where the data came from. */
     PROVENANCE(Set.of(), Set.of()),
+    /** Text in Markdown. */
     MARKDOWN(Set.of("text"), Set.of()),
+    /** One figure against a scale. */
     GAUGE(Set.of("value"), Ordered.set("max", "label", "fmt", "min", "show", "tone")),
     /** A grid of values over two axes (volatility surfaces, correlation matrices): heatmap, or 3D on request. */
     SURFACE(Ordered.set("rows", "y"), Ordered.set("fmt", "unit", "view")),
@@ -132,6 +143,7 @@ public enum PanelKind {
      * a draft and a status the server keeps; {@code initial}, {@code submitLabel}, {@code cancelLabel} as a form panel's.
      */
     FLOW(Set.of("flow"), Ordered.set("initial", "submitLabel", "cancelLabel")),
+    /** The steps and state of a running job. */
     PROGRESS(Set.of("rows"), Ordered.set("steps", "cancel"));
 
 
@@ -197,6 +209,7 @@ public enum PanelKind {
         this.optional = optional;
     }
 
+    /** The options a panel of this kind must write. */
     public Set<String> required() {
         return required;
     }
@@ -206,6 +219,7 @@ public enum PanelKind {
         return optional;
     }
 
+    /** Whether a panel of this kind takes the option. */
     public boolean accepts(String option) {
         return required.contains(option) || optional.contains(option) || ("source".equals(option) && readsData()) || Panel.WHEN.equals(option)
                 || (Panel.WHERE.equals(option) && (required.contains("rows") || optional.contains("rows") || this == GROUP) && this != KV)
@@ -221,10 +235,12 @@ public enum PanelKind {
         return this != LINKS && this != PROVENANCE && this != HOST;
     }
 
+    /** The word a Sutra writes in {@code kind:}. */
     public String id() {
         return name().toLowerCase(Locale.ROOT);
     }
 
+    /** The kind a Sutra's word names. */
     public static Optional<PanelKind> parse(String s) {
         for (PanelKind k : values()) {
             if (k.id().equals(s)) {

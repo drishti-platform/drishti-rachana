@@ -28,6 +28,7 @@ public record Patch(String op, Integer index, ViewModel.Cell cell, ViewModel.Pan
         @Include(Include.Rule.NON_EMPTY) java.util.List<String> remove, @Include(Include.Rule.NON_EMPTY) java.util.List<java.util.Map<String, Object>> update,
         @Include(Include.Rule.NON_EMPTY) java.util.List<java.util.Map<String, Object>> add) {
 
+    /** A patch that carries no dataset change. */
     public Patch(String op, Integer index, ViewModel.Cell cell, ViewModel.PanelView panel, ViewModel.Provenance provenance, java.time.Instant at) {
         this(op, index, cell, panel, provenance, at, null, null, null, null, null);
     }
@@ -42,6 +43,7 @@ public record Patch(String op, Integer index, ViewModel.Cell cell, ViewModel.Pan
         return new Patch("rows", null, null, null, null, null, dataset, reset, remove, update, add);
     }
 
+    /** A patch with no time stamp. */
     public Patch(String op, Integer index, ViewModel.Cell cell, ViewModel.PanelView panel, ViewModel.Provenance provenance) {
         this(op, index, cell, panel, provenance, null);
     }

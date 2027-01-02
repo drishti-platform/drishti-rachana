@@ -101,6 +101,7 @@ class Waiters:
         self.max, self.n, self._lock = max(0, int(max_waiting)), 0, threading.Lock()
 
     def acquire(self) -> bool:
+        """Takes a waiting slot; False when all are taken."""
         with self._lock:
             if self.n >= self.max:
                 return False
@@ -108,6 +109,7 @@ class Waiters:
             return True
 
     def release(self) -> None:
+        """Gives a waiting slot back."""
         with self._lock:
             self.n = max(0, self.n - 1)
 
@@ -188,6 +190,7 @@ class McpStream:
         return row.get(self.key[0]) if len(self.key) == 1 else tuple(row.get(k) for k in self.key)
 
     def rows(self) -> list[dict]:
+        """A copy of the rows held now."""
         with self._lock:
             return [dict(r) for r in self._rows.values()]
 
@@ -471,6 +474,7 @@ class FeedSet:
         self._off: dict[str, str] = {}
 
     def declare(self, table: str, tool: str, arguments: Optional[dict] = None, **options: Any) -> McpStream:
+        """Starts following a stream tool's feed as a table; raises FeedError when streams are off or the tool is not allowed."""
         if not self.enabled:
             raise FeedError("off", f"table '{table}': off: streams are not enabled on this host")
         if tool not in self.allowed:
@@ -482,6 +486,7 @@ class FeedSet:
         return s
 
     def feed(self, table: str) -> dict:
+        """The state of a table's feed, with the reason when it is off."""
         s = self.streams.get(table)
         return s.feed() if s else {"state": "off", "reason": self._off.get(table, "off: not configured")}
 
@@ -503,5 +508,6 @@ class FeedSet:
         return s
 
     def stop(self) -> None:
+        """Stops every stream."""
         for s in self.streams.values():
             s.stop()

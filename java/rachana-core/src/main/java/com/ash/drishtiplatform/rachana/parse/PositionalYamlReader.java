@@ -53,6 +53,7 @@ public final class PositionalYamlReader {
     }
 
     /**
+     * Reads YAML keeping where each value was written.
      * @param yaml the text
      * @param issues receives what a Sutra may not contain, with where it was written
      * @throws YamlSyntaxException when the text is not YAML

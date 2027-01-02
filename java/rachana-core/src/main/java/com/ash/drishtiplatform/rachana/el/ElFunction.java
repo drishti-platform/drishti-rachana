@@ -10,5 +10,6 @@ import java.util.List;
 @FunctionalInterface
 public interface ElFunction {
 
+    /** The function's value for the evaluated arguments; throw {@code ElException} to refuse them. Must not change its arguments. */
     Object apply(List<Object> args, EvalContext context);
 }

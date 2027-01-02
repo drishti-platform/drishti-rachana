@@ -34,6 +34,7 @@ def _pointer(doc: Any, ptr: str) -> tuple[bool, Any]:
 
 
 def subset(exp: Any, act: Any) -> bool:
+    """Whether every key of exp is in act with an equal value; lists must have the same length."""
     if isinstance(exp, dict):
         return isinstance(act, dict) and all(k in act and subset(v, act[k]) for k, v in exp.items())
     if isinstance(exp, list):
@@ -63,6 +64,7 @@ def _problem_diff(exp: dict, act: dict) -> str | None:
 
 
 def problems_diff(exp: list, act: Any) -> str | None:
+    """Why the actual problems differ from the expected ones, or None when they match."""
     if not isinstance(act, list) or len(exp) != len(act):
         return f"problems: expected {len(exp)}, actual {len(act) if isinstance(act, list) else 'none'}"
     for i, (e, a) in enumerate(zip(exp, act)):

@@ -18,6 +18,7 @@ def _csv(s: Optional[str]) -> tuple[str, ...]:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """The argument parser of python -m drishti_rachana."""
     p = argparse.ArgumentParser(prog="python -m drishti_rachana")
     top = p.add_subparsers(dest="group", required=True)
     lint = top.add_parser("lint", help="compile and lint Sutra files (exit 1 on errors; needs drishti-rachana[v8])")
@@ -130,6 +131,7 @@ def _describe_text(tables: list) -> str:
 
 
 def data_main(a: argparse.Namespace) -> int:
+    """Runs a "data" command (introspect, check, query, describe) and returns the exit status."""
     import json
     from . import sources
     from .server import DataHost
@@ -221,6 +223,7 @@ SUFFIX = ".sutra.yaml"
 
 
 def find_sutras(paths: Sequence[str]) -> list[Path]:
+    """The files given and the *.sutra.yaml files under the folders given; raises FileNotFoundError for a path that is neither."""
     out: list[Path] = []
     for p in map(Path, paths):
         if p.is_file():
@@ -245,6 +248,7 @@ def lint_files(files: Sequence[Path], profiles: str = "core", level: Optional[st
 
 
 def sarif(results: list[dict]) -> dict:
+    """Lint results as a SARIF 2.1.0 log."""
     level = {"error": "error", "warning": "warning"}
     return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
             "runs": [{"tool": {"driver": {"name": "rachana", "informationUri": "https://github.com/drishti-platform/drishti-rachana"}},
@@ -284,6 +288,7 @@ def lint_main(paths: Sequence[str], fmt: str = "text", strict: bool = False, pro
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Runs a command line and returns the exit status: 0 done, 1 problems found, 2 usage."""
     try:
         a = build_parser().parse_args(argv)
     except SystemExit as e:

@@ -45,6 +45,7 @@ public final class DeclarationsReader {
     private final List<SutraProblem> problems;
     private final List<SutraProblem> advisories;
 
+    /** Problems and advisories are added to the lists given. */
     public DeclarationsReader(String file, List<SutraProblem> problems, List<SutraProblem> advisories) {
         this.file = file;
         this.problems = problems;

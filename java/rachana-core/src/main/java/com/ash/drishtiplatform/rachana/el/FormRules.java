@@ -83,6 +83,7 @@ public final class FormRules {
             this.spans = spans;
         }
 
+        /** The word the rules use in messages. */
         public String text() {
             return text;
         }

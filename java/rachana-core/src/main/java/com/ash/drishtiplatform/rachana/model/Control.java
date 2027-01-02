@@ -54,6 +54,7 @@ public record Control(String id, ControlKind kind, String label, List<Choice> ch
         /** In a bar at the side of the page. */
         SIDE;
 
+        /** The lower-case word a Sutra writes. */
         public String id() {
             return name().toLowerCase(Locale.ROOT);
         }
@@ -62,6 +63,7 @@ public record Control(String id, ControlKind kind, String label, List<Choice> ch
     /** One fixed option: the value that is set and the text shown. */
     public record Choice(String value, String label) {}
 
+    /** The choices copied. */
     public Control {
         choices = List.copyOf(choices);
     }

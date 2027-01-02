@@ -34,6 +34,7 @@ public record StreamStep(boolean accepted, String state, List<Map<String, Object
         return m;
     }
 
+    /** The lists copied; empty when null. */
     public StreamStep {
         ops = List.copyOf(ops);
         problems = List.copyOf(problems);

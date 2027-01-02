@@ -46,11 +46,13 @@ class NoneAdapter(Adapter):
     kinds = frozenset()
 
     def run_case(self, case: dict[str, Any]) -> dict[str, Any]:  # never called: no kind is implemented
+        """Never called: this adapter implements no kind."""
         raise NotImplementedError
 
 
 @dataclass
 class Options:
+    """What one conformance run reads and writes."""
     cases: Path = Path("conformance/1")
     runtime: Optional[str] = None
     out: Optional[Path] = None
@@ -65,6 +67,7 @@ class Options:
 
 @dataclass
 class Result:
+    """One case's outcome: pass, fail, error or unsupported, with the answer and why."""
     case: Case
     status: str
     actual: Optional[dict] = None

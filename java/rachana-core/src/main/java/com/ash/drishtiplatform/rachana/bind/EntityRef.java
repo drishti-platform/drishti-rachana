@@ -9,6 +9,7 @@ import java.util.Objects;
 /** One entity a view binds or names: its kind and id (neither blank). */
 public record EntityRef(String kind, String id) {
 
+    /** Both the kind and the id are required and not blank. */
     public EntityRef {
         Objects.requireNonNull(kind, "kind");
         Objects.requireNonNull(id, "id");
@@ -17,6 +18,7 @@ public record EntityRef(String kind, String id) {
         }
     }
 
+    /** Same as the constructor. */
     public static EntityRef of(String kind, String id) {
         return new EntityRef(kind, id);
     }

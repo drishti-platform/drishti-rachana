@@ -20,6 +20,7 @@ class CaseFileError(Exception):
 
 @dataclass
 class Case:
+    """One conformance case: its id (suite#id), kind, the level it needs and what it expects."""
     id: str                      # "<suite>#<id>"
     suite: str
     kind: str
@@ -72,6 +73,7 @@ def _strict_loader():
 
 
 def suite_name(root: Path, file: Path) -> str:
+    """A case file's suite name: its path under the cases folder, without the suffix."""
     return file.relative_to(root).with_suffix("").as_posix()
 
 
@@ -94,6 +96,7 @@ def _validate_schema(doc: Any, schema_path: Path, where: str) -> None:
 
 
 def load_file(root: Path, file: Path, schema_path: Path | None = None) -> list[Case]:
+    """The cases of one file; raises when the YAML or a case is not well formed."""
     Loader, yaml = _strict_loader()
     where = str(file)
     try:

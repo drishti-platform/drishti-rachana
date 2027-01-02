@@ -25,6 +25,7 @@ public record BindHooks(LinkResolver links, Map<PanelKind, PanelBinder> panels, 
         this(links, panels, labels, limits, pivot, null);
     }
 
+    /** A hook left null does nothing: no images, no links, no custom panel binders. */
     public BindHooks {
         images = images == null ? ImageResolver.NONE : images;
         links = links == null ? LinkResolver.NONE : links;
@@ -39,10 +40,12 @@ public record BindHooks(LinkResolver links, Map<PanelKind, PanelBinder> panels, 
         return new BindHooks(null, null, null, null, null);
     }
 
+    /** These hooks with another resolver of links. */
     public BindHooks withLinks(LinkResolver next) {
         return new BindHooks(next, panels, labels, limits, pivot, images);
     }
 
+    /** These hooks with a binder for one panel kind, replacing the built-in one. */
     public BindHooks withPanel(PanelKind kind, PanelBinder binder) {
         Map<PanelKind, PanelBinder> next = new java.util.EnumMap<>(PanelKind.class);
         next.putAll(panels);
@@ -50,14 +53,17 @@ public record BindHooks(LinkResolver links, Map<PanelKind, PanelBinder> panels, 
         return new BindHooks(links, next, labels, limits, pivot, images);
     }
 
+    /** These hooks with another rewrite of labels. */
     public BindHooks withLabels(UnaryOperator<String> next) {
         return new BindHooks(links, panels, next, limits, pivot, images);
     }
 
+    /** These hooks with other bounds of what a panel shows. */
     public BindHooks withLimits(PanelLimits next) {
         return new BindHooks(links, panels, labels, next, pivot, images);
     }
 
+    /** These hooks with other bounds of a pivot. */
     public BindHooks withPivot(PivotLimits next) {
         return new BindHooks(links, panels, labels, limits, next, images);
     }

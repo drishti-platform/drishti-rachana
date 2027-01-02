@@ -42,6 +42,7 @@ public record ScreenLayout(
     /** The grid every size is measured in. */
     public static final int GRID = 12;
 
+    /** The lists copied; empty when null. */
     public ScreenLayout {
         areas = areas == null ? List.of() : List.copyOf(areas);
         columns = columns == null ? List.of() : List.copyOf(columns);

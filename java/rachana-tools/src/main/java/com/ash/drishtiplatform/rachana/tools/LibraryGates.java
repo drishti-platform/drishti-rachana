@@ -55,6 +55,7 @@ public final class LibraryGates {
     /** One gate's outcome: failures make it fail; notes are what it could not check yet (or advises) and never fail it unless strict. */
     public record Result(String gate, String title, List<String> failures, List<String> notes) {
 
+        /** Whether no gate failed. */
         public boolean pass() {
             return failures.isEmpty();
         }

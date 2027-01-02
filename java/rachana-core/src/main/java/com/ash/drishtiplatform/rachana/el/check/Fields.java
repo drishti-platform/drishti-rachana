@@ -51,6 +51,7 @@ public interface Fields {
         return List.of();
     }
 
+    /** No field is known. */
     Fields NONE = new Fields() {
         @Override
         public Optional<Field> field(List<String> parts) {

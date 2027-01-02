@@ -4,6 +4,7 @@
  */
 package com.ash.drishtiplatform.rachana.model;
 
+/** The version of the model these classes implement. */
 public final class ModelVersion {
     /** The specification major version the model implements. */
     public static final int SPEC_MAJOR = 1;

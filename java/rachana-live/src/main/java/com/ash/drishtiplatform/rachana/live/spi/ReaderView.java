@@ -32,6 +32,7 @@ public record ReaderView(String audience, Object rowFilter, Set<String> maskedCo
         UnaryOperator<Map<String, Object>> redact, Set<String> editableColumns, String readOnlyReason, Map<String, String> maskReasons,
         List<Map<String, Object>> notices) {
 
+    /** Fills what was left out: no audience, no masked and no editable columns. */
     public ReaderView {
         audience = audience == null ? "" : audience;
         maskedColumns = maskedColumns == null ? Set.of() : Ordered.copySet(maskedColumns);

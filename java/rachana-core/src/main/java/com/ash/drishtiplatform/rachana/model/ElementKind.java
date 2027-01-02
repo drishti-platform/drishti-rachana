@@ -34,6 +34,7 @@ public record ElementKind(String kind, String label, String tag, String library,
 
     /** One option: its class ({@code value}, {@code expression}, {@code data}, {@code code-only}) and its marks. */
     public record Option(String cls, String type, boolean required, boolean host, boolean loose, boolean untyped, List<String> values) {
+        /** The values copied; none when null. */
         public Option {
             values = values == null ? List.of() : List.copyOf(values);
         }
@@ -51,6 +52,7 @@ public record ElementKind(String kind, String label, String tag, String library,
     /** A data place: its path (dots included, as the manifest writes it) and its shape ({@code rows}, {@code record} or a type name). */
     public record DataPlace(String path, String shape) {}
 
+    /** The maps and lists are copied. */
     public ElementKind {
         options = Ordered.copy(options);
         events = List.copyOf(events);

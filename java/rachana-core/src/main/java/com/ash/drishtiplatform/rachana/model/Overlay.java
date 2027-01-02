@@ -38,6 +38,7 @@ public record Overlay(String id, String kind, String title, String size, String 
     /** The most overlays open at once (the second over the first). */
     public static final int MAX_OPEN = 2;
 
+    /** The lists and maps copied; empty when null. */
     public Overlay {
         panels = panels == null ? List.of() : List.copyOf(panels);
         on = on == null ? Map.of() : Ordered.copy(on);

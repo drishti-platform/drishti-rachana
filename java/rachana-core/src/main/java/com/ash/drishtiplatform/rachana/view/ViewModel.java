@@ -178,6 +178,7 @@ public record ViewModel(
         this(ref, mnemonic, title, strip, panels, keys, provenance, timings, controls, selects, null);
     }
 
+    /** Copies the lists; an empty set of datasets is left out of the JSON. */
     public ViewModel {
         controls = controls == null ? List.of() : List.copyOf(controls);
         selects = selects == null ? List.of() : List.copyOf(selects);
@@ -636,10 +637,12 @@ public record ViewModel(
             this(label, text, tone, link, emphasis, path, ev, set, on, null);
         }
 
+        /** A cell with no bar, level, icon or history. */
         public Cell(String label, String text, String tone, LinkView link, boolean emphasis, String path) {
             this(label, text, tone, link, emphasis, path, null, null, null, null);
         }
 
+        /** A plain text cell. */
         public static Cell of(String label, String text) {
             return new Cell(label, text, null, null, false, null);
         }
@@ -664,6 +667,7 @@ public record ViewModel(
     @Include(Include.Rule.NON_NULL)
     public record Masked(boolean $masked, String reason) {
 
+        /** A masked value and why it is masked. */
         public Masked(String reason) {
             this(true, reason);
         }
@@ -697,6 +701,7 @@ public record ViewModel(
     public record AsOf(String date, String instant, String position) {}
 
     /**
+     * The page's heading.
      * @param pill pill text
      * @param id the identifier
      * @param with counterparty text and link, or null
@@ -704,6 +709,7 @@ public record ViewModel(
     public record TitleView(String pill, String id, Cell with) {}
 
     /**
+     * One function key of the page.
      * @param key {@code F2}
      * @param label what it does ({@code Legs}, {@code Netting set}, {@code Raw JSON})
      * @param action {@code panel}, {@code link}, {@code raw} or {@code impact}
@@ -735,17 +741,20 @@ public record ViewModel(
             String businessDate, String updatedAt, String staleAfter, boolean stale, String sutra, int masked, List<String> maskedPanels,
             @Include(Include.Rule.NON_DEFAULT) boolean partial, @Include(Include.Rule.NON_EMPTY) List<String> missing) {
 
+        /** The lists copied; empty when null. */
         public Provenance {
             maskedPanels = maskedPanels == null ? List.of() : List.copyOf(maskedPanels);
             missing = missing == null ? List.of() : List.copyOf(missing);
         }
 
+        /** Provenance with no masked panels. */
         public Provenance(String layout, String fingerprint, String source, long generation, String fetchedAt, boolean live,
                 String businessDate, String updatedAt, String staleAfter, boolean stale, String sutra, int masked, List<String> maskedPanels) {
             this(layout, fingerprint, source, generation, fetchedAt, live, businessDate, updatedAt, staleAfter, stale, sutra, masked, maskedPanels,
                     false, List.of());
         }
 
+        /** Provenance of a live view with nothing masked and no business date of its own. */
         public Provenance(String layout, String fingerprint, String source, long generation, String fetchedAt, boolean live,
                 String businessDate, String updatedAt, String staleAfter, boolean stale, String sutra) {
             this(layout, fingerprint, source, generation, fetchedAt, live, businessDate, updatedAt, staleAfter, stale, sutra, 0, List.of());
@@ -760,6 +769,7 @@ public record ViewModel(
                     maskedPanels, true, what);
         }
 
+        /** Provenance with no update time and not stale. */
         public Provenance(String layout, String fingerprint, String source, long generation, String fetchedAt, boolean live, String businessDate) {
             this(layout, fingerprint, source, generation, fetchedAt, live, businessDate, null, null, false, null);
         }
@@ -836,12 +846,14 @@ public record ViewModel(
     public record PanelCompute(String state, String requestId, String connector, String message, Map<String, Object> progress, boolean hasResult,
             Map<String, Object> stamp) {}
 
-    @Include(Include.Rule.NON_NULL)
     /**
+     * One panel of a view: its heading, place, data and state.
+     *
      * @param empty nothing to show (the document lacks what the panel asks for); the console says "No data available"
      * @param span the Sutra's width for the panel in columns of a 12-column grid, or null (the whole column)
      * @param height the Sutra's height for the panel in grid rows, or null (as tall as its content)
      */
+    @Include(Include.Rule.NON_NULL)
     public record PanelView(
             String id, String kind, String title, String code, String key, String area, boolean inferred,
             String explanation, PanelData data, String error, boolean empty, Integer span, Integer height, String denied, Wire wire, RefreshView refresh,
@@ -974,6 +986,7 @@ public record ViewModel(
             this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, denied, wire, refresh, form, provenance, compute, actions, null);
         }
 
+        /** An empty list of notices is left out of the JSON. */
         public PanelView {
             notices = notices == null || notices.isEmpty() ? null : List.copyOf(notices);
         }
@@ -1080,6 +1093,7 @@ public record ViewModel(
             this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, span, height, null);
         }
 
+        /** A panel view with the default size and no extras. */
         public PanelView(String id, String kind, String title, String code, String key, String area, boolean inferred,
                 String explanation, PanelData data, String error, boolean empty) {
             this(id, kind, title, code, key, area, inferred, explanation, data, error, empty, null, null);

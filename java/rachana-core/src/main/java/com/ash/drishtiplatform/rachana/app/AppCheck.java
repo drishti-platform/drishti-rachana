@@ -37,6 +37,7 @@ public final class AppCheck {
     /** Compiles one page's text with a grammar (a SutraException carries its problems). */
     @FunctionalInterface
     public interface Compile {
+        /** Parses one Sutra of the application with this grammar; {@code file} names it in problems. Throws {@code SutraException} when it does not parse. */
         Sutra compile(Grammar grammar, String text, String file);
     }
 

@@ -32,6 +32,7 @@ public record StreamLimits(int maxPanels, int headChars, int panelChars, int tot
     /** Rachana's limits: 60 panels, 32,768 / 16,384 / 65,536 characters, 30 s quiet, 5 min, 3 attempts. */
     public static final StreamLimits DEFAULTS = new StreamLimits(60, 32_768, 16_384, 65_536, 30_000L, 300_000L, 3);
 
+    /** Every limit is positive and no more than the painter takes. */
     public StreamLimits {
         if (maxPanels < 1 || maxPanels > PAINTER_PANELS) {
             throw new IllegalArgumentException("maxPanels is from 1 to " + PAINTER_PANELS + " (the painter's limit)");

@@ -92,6 +92,7 @@ public final class SutraWiring {
         return out;
     }
 
+    /** The problems of the panels' events and sources: unknown names, cycles, reads of what no panel emits. Empty when the wiring holds. */
     public static List<SutraProblem> check(Sutra s) {
         List<SutraProblem> out = new ArrayList<>();
         Map<String, Node> nodes = nodes(s);

@@ -89,6 +89,7 @@ public final class SutraExpressions {
 
     private final ElCompiler compiler;
 
+    /** Checks a parsed Sutra's expressions with this compiler, so with its functions, language level and limits. */
     public SutraExpressions(ElCompiler compiler) {
         this.compiler = compiler;
     }

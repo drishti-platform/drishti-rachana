@@ -23,6 +23,7 @@ public record TrustSettings(List<String> trustedPublishers, boolean requireSigne
 
     private static final Pattern KEY = Pattern.compile("ed25519:[0-9a-f]{64}");
 
+    /** Publishers copied without repeats; a key not in the published form is refused. */
     public TrustSettings {
         trustedPublishers = trustedPublishers == null ? List.of() : List.copyOf(new LinkedHashSet<>(trustedPublishers));
         for (String k : trustedPublishers) {

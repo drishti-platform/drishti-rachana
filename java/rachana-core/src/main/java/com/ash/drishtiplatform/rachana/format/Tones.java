@@ -19,6 +19,7 @@ public final class Tones {
 
     private Tones() {}
 
+    /** The tone a value takes: the tone as written, or the one a rule such as {@code sign} picks for the value; null for none. */
     public static String resolve(String tone, Object value) {
         if (tone == null) {
             return null;

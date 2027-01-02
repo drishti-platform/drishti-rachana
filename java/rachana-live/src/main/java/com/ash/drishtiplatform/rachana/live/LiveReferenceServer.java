@@ -192,6 +192,7 @@ public final class LiveReferenceServer implements AutoCloseable {
     private final Map<String, String> reasonText = new ConcurrentHashMap<>();       // a fixture's reason words with words for people
     private final AtomicLong failures = new AtomicLong();
 
+    /** Starts on {@code port} (0: any free one) with the protocol under {@code base}. */
     public LiveReferenceServer(int port, String base) throws IOException {
         this(port, base, null);
     }
@@ -564,6 +565,7 @@ public final class LiveReferenceServer implements AutoCloseable {
         return new ProtocolHost.Answer(200, Map.of("open", open));
     }
 
+    /** Runs the reference live server until the process is stopped. */
     public static void main(String[] args) throws Exception {
         int port = 0;
         String base = "/rdp/v1";

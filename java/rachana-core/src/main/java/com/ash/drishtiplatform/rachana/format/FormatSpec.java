@@ -37,6 +37,7 @@ public record FormatSpec(String type, int decimals, boolean grouping, String sig
 
     static final char MINUS = '−';
 
+    /** The value as this format writes it; empty for an empty value, the value's text when it does not fit the format. */
     public String format(Object value) {
         Object v = Values.simplify(value);
         if (v == null) {

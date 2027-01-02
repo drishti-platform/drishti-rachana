@@ -132,6 +132,7 @@ public final class SutraParser {
     }
 
     /**
+     * Parses and checks one Sutra's text.
      * @param yaml the file content: the Sutra YAML
      * @param file the file name used in problem locations
      * @param domain the folder it was read from (the default of a profile's {@code domain} key)

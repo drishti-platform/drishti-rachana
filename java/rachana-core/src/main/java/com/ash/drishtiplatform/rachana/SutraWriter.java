@@ -19,6 +19,7 @@ import java.util.Map;
  */
 public final class SutraWriter {
 
+    /** The Sutra written as YAML under this name and version, with a comment saying it was started from inference. */
     public String write(Sutra s, String name, int version) {
         return write(s, name, version, s.match() == null ? "Started from inference. Edit freely."
                 : "Started from inference for " + s.match().kind() + ". Edit freely.");
