@@ -653,7 +653,7 @@ final class SutraBuilder {
         }
         if (kind == PanelKind.PROGRESS) {                                         // level 1.13 (SPEC 2.21.2): it draws a page's job entry
             if (appPage == null || !appPage.member()) {
-                problem("RCH-2155", "a progress panel draws a job: entry: it sits only in a page of an application (app:)", m.get("kind"));
+                problem("RCH-2155", "a progress panel draws a job: entry: it sits only in a page of an application (app:): move the panel into such a page, or use another kind here", m.get("kind"));
                 return null;
             }
             if (!Jobs113.panel(appPage, m, appPage.jobs)) {
