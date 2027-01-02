@@ -36,6 +36,7 @@ this page says where each code is raised and where it is explained.
 | `RCH-2048` | `SutraBlocks` | [SPEC.md](../spec/1/SPEC.md) |
 | `RCH-2049` | `ProblemFixes`, `SutraBuilder` | [SPEC.md](../spec/1/SPEC.md) |
 | `RCH-2050` | `SutraBuilder` | [SPEC.md](../spec/1/SPEC.md) |
+| `RCH-2051` | `ProblemFixes`, `SutraBuilder` | [SPEC.md](../spec/1/SPEC.md) |
 | `RCH-2055` | `SutraDocstring`, `TypedFragment` | [SPEC.md](../spec/1/SPEC.md) |
 | `RCH-2056` | `SutraWiring`, `WiringReader` | [SPEC.md](../spec/1/SPEC.md) |
 | `RCH-2057` | `SutraWiring`, `WiringReader` | [SPEC.md](../spec/1/SPEC.md) |

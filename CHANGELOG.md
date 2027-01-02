@@ -17,6 +17,8 @@ Entries are written per release; the regime's unreleased work is listed after th
   `Tools` class.
 - **Packages for JavaScript applications**: `tools/release/spa_packages.py` builds `drishti-rachana-<version>.tgz` and the browser zip that
   the guide [Rachana in a JavaScript SPA](docs/RACHANA_IN_SPA.md) names; a release writes them to attach.
+- **A column's `total` that is neither true nor false** (such as `total: sum`) now warns (`RCH-2051`) from level 1.13, with a certain fix
+  where the word is plain (`sum`, `yes`, `on`, `"true"` to `true`; `no`, `off`, `none`, `"false"` to `false`). It still draws no total.
 - **Certain fixes on compile problems** (SPEC 6.1 `fix`): asked for (`check(..., fix=True)`, a case's `fix: true`), a problem carries the
   text edits that repair it, each applied and compiled again before it is given: misspelt kinds, keys, options, values, formats and
   functions, `=` for `==`, upper-case operators, a missing bracket, a span out of range, a repeated panel id and more. A fix is given only

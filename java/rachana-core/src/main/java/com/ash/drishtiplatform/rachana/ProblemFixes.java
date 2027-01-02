@@ -174,6 +174,7 @@ public final class ProblemFixes {
                     replaceWord(out, source, p, from, to, n, n.startsWith("-") || n.equals("0") ? "1" : "12");
                 }
             }
+            case "RCH-2051" -> flag(out, source, p, from, to, m);
             case "RCH-2101" -> expression(out, source, p, from, to, m, mayName);
             case "RCH-2012" -> wrapList(out, source, p, from, to, m);
             case "RCH-2024" -> duplicate(out, source, p, from, to, m);
@@ -277,6 +278,25 @@ public final class ProblemFixes {
         }
         char c = s.charAt(i);
         return Character.isLetterOrDigit(c) || c == '_' || c == '-';
+    }
+
+    /** A word that plainly means true or false, written as the flag itself. */
+    private static void flag(List<Fix> out, String source, SutraProblem p, int from, int to, String message) {
+        String written = firstQuoted(message);
+        String meant = written == null ? null : switch (written.toLowerCase(Locale.ROOT)) {
+            case "true", "yes", "on", "sum" -> "true";
+            case "false", "no", "off", "none" -> "false";
+            default -> null;
+        };
+        if (meant == null) {
+            return;
+        }
+        for (String quote : List.of("'", "\"")) {
+            replaceText(out, source, p, from, to, quote + written + quote, meant);
+        }
+        if (out.isEmpty()) {
+            replaceWord(out, source, p, from, to, written, meant);
+        }
     }
 
     /** The expression errors with one obvious repair: {@code =} for {@code ==}, an upper-case operator, a missing closing bracket, a misspelt function. */

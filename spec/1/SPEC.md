@@ -169,7 +169,7 @@ expression: the panel is left out, with no empty box, where it is false (a panel
 
 **Columns** (`kv`, `table`, `ladder`, `tabs` in the body, `surface`): a mapping `{label, bind, fmt, tone, total, link, emphasis}`. `bind` (required) is an
 expression, `@` the row and `#index` its position; `label` the header (a column with none is labelled from its expression); `fmt` a format name
-(in a table a column whose format is not `date` or `text` is right-aligned); `tone`; `total: true` adds the column into the total row of a
+(in a table a column whose format is not `date` or `text` is right-aligned); `tone`; `total` is `true` or `false` (any other value draws no total, and from level 1.13 is the warning `RCH-2051`); `total: true` adds the column into the total row of a
 `table` or `ladder`; `link: true` makes the value a link where the host knows the kind. Any other key is `RCH-2011`.
 
 **Since 1.1: the dataset kinds.** Three kinds of language 1.1 put their rows into the view's `datasets` (ViewModel

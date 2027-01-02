@@ -461,3 +461,20 @@ cases:
     expect:
       ok: false
       problems: [ { code: RCH-2020, fix: null } ]
+
+  - id: a-total-that-is-not-true-or-false
+    kind: problem
+    source: "SPEC 6.1"
+    fix: true
+    sutra: |
+      rachana: 1.13
+      sutra: fix-demo
+      version: 1
+      match: { kind: case }
+      title: { id: "'T'" }
+      data: { t: { rows: [ { a: 1, b: 2 } ] } }
+      panels:
+        - { id: a, kind: table, rows: $.t, columns: [{ label: A, bind: "@.a", total: sum }] }
+    expect:
+      ok: true
+      problems: [{"code": "RCH-2051", "severity": "warning", "fix": [{"range": {"start": {"line": 8, "column": 80, "offset": 213}, "end": {"line": 8, "column": 83, "offset": 216}}, "text": "true"}]}]

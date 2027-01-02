@@ -227,6 +227,11 @@
     "raisedBy" : [ "parse.SutraBuilder" ],
     "since" : "1.9"
   }, {
+    "code" : "RCH-2051",
+    "profile" : "core",
+    "raisedBy" : [ "parse.SutraBuilder" ],
+    "since" : "1.13"
+  }, {
     "code" : "RCH-2055",
     "profile" : "core",
     "raisedBy" : [ "RachanaSchema", "parse.SutraDocstring" ],

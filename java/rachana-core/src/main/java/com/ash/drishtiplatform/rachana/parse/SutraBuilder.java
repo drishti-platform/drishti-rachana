@@ -65,6 +65,7 @@ final class SutraBuilder {
     FormatNames.Known formats;
     private final List<SutraProblem> formatAdvisories = new ArrayList<>();
     private final List<SutraProblem> spellingAdvisories = new ArrayList<>();   // level 1.9: the earlier spellings (RCH-2049)
+    private final List<SutraProblem> flagAdvisories = new ArrayList<>();       // a column flag that is neither true nor false (RCH-2051)
     /** The level its {@code rachana:} key declares ({@link SutraParser#declaredLevel}), or null for none or another form. */
     String declared;
     private FragmentResolver fragments;
@@ -469,11 +470,12 @@ final class SutraBuilder {
         if (appPage != null && appPage.member()) {
             extensions.put(AppPage.KEY, appPage.sites());
         }
-        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty() || !spellingAdvisories.isEmpty()) {
+        if (!calls.advisories().isEmpty() || !declAdvisories.isEmpty() || !formatAdvisories.isEmpty() || !spellingAdvisories.isEmpty() || !flagAdvisories.isEmpty()) {
             List<SutraProblem> all = new ArrayList<>(declAdvisories);
             all.addAll(calls.advisories());
             all.addAll(formatAdvisories);
             all.addAll(spellingAdvisories);
+            all.addAll(flagAdvisories);
             all.replaceAll(SutraProblem::warning);                      // advisories never stop a Sutra from loading
             extensions.put(Sutra.ADVISORIES, List.copyOf(places == null ? all : places.place(all)));
         }
@@ -713,6 +715,7 @@ final class SutraBuilder {
                 }
             }
             spellings19(c.map(), GridKeys.COLUMN_KEYS, l19, "column key");
+            totalFlag(c.map().get("total"));
             GridWords gw = l17 ? gridWords(c) : null;
             String sub = columnSub(c.map().get("sub"), kind);
             Map<String, Object> route = columnRoute(c.map().get("link"), kind);
@@ -1016,6 +1019,7 @@ final class SutraBuilder {
                 problem("RCH-2029", "a table with 'levels' drills into its rows level by level; it cannot also have "
                         + (options.containsKey("children") ? "'children' (a tree)" : "Pivot (the pivot screen)"), m.get("levels"));
             }
+            levelTotals(m.get("levels"));
             for (String req : kind.required()) {
                 if (!m.containsKey(req) && !(analyticOn() && m.containsKey("wells"))) {       // wells supply the rows and the fields
                     problem("RCH-2022", "'" + kind.id() + "' panel '" + id + "' needs option '" + req + "'", n);
@@ -2345,6 +2349,30 @@ final class SutraBuilder {
 
     private static String text(PNode n, String fallback) {
         return n == null || n.text() == null ? fallback : n.text();
+    }
+
+    /** The columns of every level of {@code levels:}, each checked as a table's own column is. */
+    private void levelTotals(PNode levels) {
+        if (levels == null || !levels.isList()) {
+            return;
+        }
+        for (PNode level : levels.list()) {
+            PNode columns = level.isMap() ? level.map().get("columns") : null;
+            if (columns != null && columns.isList()) {
+                columns.list().stream().filter(PNode::isMap).forEach(c -> totalFlag(c.map().get("total")));
+            }
+        }
+    }
+
+    /** A column's {@code total} is true or false; anything else draws no total, and says so. */
+    private void totalFlag(PNode n) {
+        if (!SutraBlocks.atLeast(grammar.level(), "1.13")                          // earlier levels recorded no warning (a case: total: sum)
+                || n == null || n.value() instanceof Boolean || !n.isMap() && !n.isList() && n.value() == null) {
+            return;
+        }
+        String written = n.isMap() ? "a mapping" : n.isList() ? "a list" : "'" + n.value() + "'";
+        flagAdvisories.add(new SutraProblem("RCH-2051", "column total takes true or false, not " + written + ": no total is drawn",
+                new SourceLocation(file, n.line(), n.column())));
     }
 
     private static boolean bool(PNode n) {

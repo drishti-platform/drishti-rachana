@@ -219,7 +219,10 @@ public final class Rachana {
             java.util.function.Predicate<String> mayName) {
         java.util.function.Function<String, List<SutraProblem>> compile = text -> {
             try {
-                return new SutraExpressions(compiler).check(parser.parse(text, file, domain));
+                com.ash.drishtiplatform.rachana.model.Sutra read = parser.parse(text, file, domain);
+                List<SutraProblem> found = new ArrayList<>(new SutraExpressions(compiler).check(read));
+                found.addAll(read.advisories());                            // warnings have certain fixes too
+                return found;
             } catch (SutraException e) {
                 return e.problems();
             }
