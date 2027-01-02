@@ -17,10 +17,13 @@ Steps:
     Drishti unpacks maven/ into packaging/pinned/maven and the manifest into packaging/pinned/ (decision N2);
  3b. build the JavaScript bundles (tools/js/build_js.py) and record their SHA-256 in drishti-rachana.json ("bundles") and
     print them for the release notes (decision P1-3: every release records both hashes); the bundles travel in the zip under js/;
+ 3c. write the two packages for JavaScript applications (spa_packages.py) into dist/, to attach to the GitHub release;
  4. create the tag v<version> locally (pushing and the GitHub release stay a manual step).
 """
 import hashlib, json, re, subprocess, sys, zipfile
 from pathlib import Path
+
+import spa_packages
 
 ROOT = Path(__file__).resolve().parents[2]
 JAVA = ROOT / "java"
@@ -70,6 +73,8 @@ def main(argv):
         dist.mkdir(exist_ok=True)
         bundles = dist / "bundles.json"
         run(sys.executable, str(ROOT / "tools" / "js" / "build_js.py"), "--json", str(bundles))
+        for package in spa_packages.build(version, dist):
+            print(f"attach to the release: {package}")
         manifest = {"version": version, "jars": {}, "bundles": {k: v["sha256"] for k, v in json.loads(bundles.read_text()).items()}, "elements": {"version": elements, "formats.yaml": digest(data / "formats.yaml", "sha384"),
                                                           "world-regions.yaml": digest(data / "world-regions.yaml", "sha384")}}
         with zipfile.ZipFile(dist / f"rachana-{version}-pinned.zip", "w", zipfile.ZIP_DEFLATED) as z:

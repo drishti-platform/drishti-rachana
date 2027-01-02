@@ -7,7 +7,8 @@ the Sutra language and the ViewModel are stable.
 
 ## Prepare your environment
 
-Node 20 or later and a bundler (Vite, webpack, esbuild) or none. Two ways to get the files, both from the release you were given:
+Node 20 or later and a bundler (Vite, webpack, esbuild) or none. Two ways to get the files, both attached to the release (or built from a
+checkout with `python3 tools/release/spa_packages.py <version>`, into `dist/`):
 
 - **npm package** `drishti-rachana-<version>.tgz`: `npm install ./drishti-rachana-<version>.tgz` (it is not on a public registry). It holds the
   source modules (`node_modules/drishti-rachana/src/`) and the compiler bundles under **`node_modules/drishti-rachana/dist/`**
@@ -25,6 +26,8 @@ The file in the examples below is `public/app.js`; the Sutra's rows come from yo
 With the browser zip (no build step). `public/index.html`:
 
 ```html
+<!doctype html>
+<meta charset="utf-8">                                  <!-- the scripts hold non-ASCII text -->
 <link rel="stylesheet" href="/rachana/vendor/drishti-elements/5.3.0/drishti-elements.css">
 <script src="/rachana/vendor/drishti-elements/5.3.0/drishti-elements.js"></script>
 <script type="module" src="/rachana/src/rachana_view.js"></script>      <!-- registers <rachana-view> -->
