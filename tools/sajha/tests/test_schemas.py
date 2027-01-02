@@ -9,7 +9,7 @@ import jsonschema
 from conftest import KIT, ROOT, load_tool
 from drishti_rachana_genui.base import definition
 
-TOOLS = ("search_fragments", "get_fragment", "describe_data", "describe_links", "check_sutra", "publish_ui", "begin_ui", "add_panel", "end_ui")
+TOOLS = ("search_fragments", "get_fragment", "describe_data", "describe_links", "check_sutra", "publish_ui", "describe_table", "update_dashboard", "begin_ui", "add_panel", "end_ui")
 
 
 def test_every_tool_is_found_by_the_class_name_its_schema_names():

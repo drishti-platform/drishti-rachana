@@ -15,6 +15,7 @@ Kit codes (a host's, SPEC 6.2):
     RGK-110  a data source an agent may not write            RGK-121  a fragment the catalogue does not have
              (url:, a long rows: list)                       RGK-130  text that looks like markup or script
     RGK-135  a hand-written link: link(...), a link kind, an entity address (links come from `ref` columns)
+    RGK-175..177  update_dashboard: what to change (drishti_rachana_genui.backends)
     RGK-140  too many attempts: stop and simplify            RGK-150  the compiler is not available here
     RGK-160..167  publish_ui: a table source that cannot be read (drishti_rachana_genui.rows)
 
@@ -102,6 +103,15 @@ def check_code(script: str, declaration: dict) -> dict:
                 "the compiler is not available here (pip install 'drishti-rachana[v8]' and its bundle)"}], "facts": {}}
     with _elock:
         return eng.check_code(script, declaration)
+
+
+def edit(sutra: str, operation: dict) -> dict:
+    """One editing operation on a Sutra's text, by the compiler: ``{text}`` or ``{problems}``."""
+    eng = engine()
+    if eng is None:
+        return {"problems": [{"code": "RGK-150", "severity": "error", "message": "the compiler is not available here"}]}
+    with _elock:
+        return eng.edit(sutra, operation)
 
 
 def _index(text: str) -> dict[str, yaml.Node]:

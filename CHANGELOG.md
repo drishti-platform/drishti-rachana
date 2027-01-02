@@ -5,6 +5,9 @@ Entries are written per release; the regime's unreleased work is listed after th
 
 ## Unreleased: language level 1.13
 
+- **GenUI kit tools `describe_table` and `update_dashboard`**: one table's columns, with row, distinct and empty counts for a board of the
+  caller's (never a value); and a published board changed under its own link by a new Sutra or editing operations, checked like a publish,
+  all or nothing.
 - **Bundled libraries and examples may stay at an older level.** The guard accepts any supported level, 1.2 or later and never newer
   than the newest released one, compared part by part (1.10 after 1.9), instead of requiring the newest.
 - **Drishti Elements 5.3.0 vendored** (`js/vendor/drishti-elements/5.3.0/`, the pack of commit `aa0f2231`; every pin moved by `tools/js/vendor_elements.py`): the pack now holds `drishti-inputs-runs` and `drishti-views-drag`, and the rows editor ships as the lazy part `elements/drishti-inputs-forms/drishti_inputs-forms-rows.js`. The Elements 5.3 test reads the pack's libraries.

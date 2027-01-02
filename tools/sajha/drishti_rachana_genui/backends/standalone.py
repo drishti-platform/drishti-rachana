@@ -6,6 +6,7 @@ host), boards on the kit's own board server. describe_data answers the tables th
 the data_sources file (sources.py), which are registered the same way."""
 from __future__ import annotations
 
+import json
 from typing import Any, Dict
 
 from .. import audit, boards, catalogue, checker, links, rows, streams
@@ -94,6 +95,79 @@ class StandaloneBackend(StandaloneApps, StandaloneBuild):
         doc = links.document(settings().public_url)
         audit.event("links", kinds=sorted(doc["kinds"]))
         return doc
+
+    def describe_table(self, arguments):
+        """One table's columns, and for a table of the caller's board its profile: row count, distinct and empty counts per column. Counts
+        only: no value of a row is answered."""
+        name, board = str(arguments["table"]), arguments.get("board")
+        data: Dict[str, Any] = {}
+        if board:
+            b, refused = self._own_board(board)
+            if refused:
+                return {"found": False, **refused}
+            data = b.tables.get(name) or {}
+        known = next((t for t in self.describe({"table": name, "limit": 50})["tables"] if t["name"] == name), None)
+        rows = data.get("rows")
+        if known is None and rows is None:
+            return {"found": False, "name": name, "tables": sorted(set(_TABLES) | set(b.tables if board else ()))}
+        entry = dict(known or {"name": name, **checker.describe_tables({name: data})[name]})
+        columns = [dict(c) for c in entry["columns"]]
+        out = {**entry, "found": True, "columns": columns}
+        if rows is not None:
+            out["rows"] = len(rows)
+            for c in columns:
+                values = [r.get(c["name"]) for r in rows]
+                present = [v for v in values if v is not None and v != ""]
+                c["empty"] = len(values) - len(present)
+                c["distinct"] = len({json.dumps(v, sort_keys=True, default=str) for v in present})
+        audit.event("describe_table", table=name, board=board or "")
+        return out
+
+    def _own_board(self, board_id):
+        """(board, None) for the caller's own board; (None, {"error": ...}) for one that is unknown, expired or someone else's."""
+        b = boards.STORE.get(board_id)
+        if b is None:
+            return None, {"error": {"code": "RGK-172", "message": f"no board '{board_id}' (it may have expired)"}}
+        if b.owner != audit.caller():
+            return None, {"error": {"code": "RGK-172", "message": f"board '{board_id}' belongs to another user"}}
+        return b, None
+
+    def update(self, arguments):
+        """A published board changed under its own link: a new Sutra, editing operations on its Sutra, new table sources or a new title.
+        The result is checked like any publish; a refusal changes nothing."""
+        b, refused = self._own_board(arguments["board"])
+        if refused:
+            return {"updated": False, **refused}
+        ops = arguments.get("operations")
+        if ("sutra" in arguments and ops) or not any(arguments.get(k) for k in ("sutra", "operations", "tables", "title")):
+            return {"updated": False, "error": {"code": "RGK-175", "message": "give sutra or operations (not both), or new tables or a title"}}
+        if b.streaming:
+            return {"updated": False, "error": {"code": "RGK-172", "message": "the board is being streamed: end_ui first"}}
+        sutra = arguments.get("sutra") or b.sutra
+        for n, op in enumerate(ops or [], 1):
+            done = checker.edit(sutra, op)
+            if "text" not in done:
+                return {"updated": False, "problems": done.get("problems", []), "error": {"code": "RGK-176", "message":
+                        f"operation {n} was refused: nothing changed"}}
+            sutra = done["text"]
+        tables, protocol = b.tables, b.protocol
+        if arguments.get("tables"):
+            from .. import sources
+            sources.ensure()
+            try:
+                tables, protocol = rows.resolve_all(arguments["tables"])
+            except rows.SourceError as e:
+                return {"updated": False, "error": {"code": e.code, "message": str(e), "table": e.table}}
+        cat = catalogue.load(settings().libraries)
+        verdict = checker.check(sutra, checker.offered_tables(tables) or None, cat, count=False)
+        if not verdict["ok"]:
+            return {"updated": False, "sutra": sutra, "problems": verdict["problems"], "summary": verdict["summary"],
+                    "error": {"code": "RGK-171", "message": "the Sutra does not fit: the board is unchanged"}}
+        url = boards.ensure_server(lambda: catalogue.load(settings().libraries))
+        b = boards.STORE.publish(sutra, tables, protocol, verdict["plan"]["libraries"], arguments.get("title", ""), b.id)
+        audit.event("update", board=b.id, version=b.version, sutra_hash=checker.sutra_hash(sutra), operations=len(ops or []))
+        return {"updated": True, "board": b.id, "version": b.version, "url": f"{url}/b/{b.id}", "sutra": sutra,
+                "summary": f"Board {b.id} is now v{b.version}; its open pages follow."}
 
     def check(self, arguments):
         return checker.check(arguments["sutra"], arguments.get("tables") or None)

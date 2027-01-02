@@ -17,7 +17,7 @@ notice while `plugins.allow_unsigned` is true (its default); sign it for product
    | `RACHANA_GENUI_MAX_STREAM_TABLES` | 4 | most stream tables on one board |
    | `RACHANA_GENUI_DATA_ORIGINS` | e.g. `https://drishti.example:18480` | Data Protocol hosts a board may read directly (none by default) |
 
-3. Restart SAJHA: `tools/list` shows `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`. Grant them in SAJHA's policy like any other tool.
+3. Restart SAJHA: `tools/list` shows `search_fragments`, `get_fragment`, `check_sutra`, `publish_ui`, `describe_table`, `update_dashboard`. Grant them in SAJHA's policy like any other tool.
 
 Optional settings (board server address, limits, audit file, secret): README.md, "Deploy into SAJHA", step 3.
 
