@@ -3,7 +3,7 @@
 //
 // Many rows, one change (SPEC 2.21.6; ViewModel contract 1.13: PanelView.form.bulk, .bulkMax; a `host` effect's `with` value
 // {each, record, max}). Two forms, one rule: the painter gathers, the host confirms once, the server decides and answers one FormAnswer.
-//   (a) `form.bulk` on a table or grid with `edit: cells`: the Save bar is Drishti Elements' BulkBar (drishti-inputs-more, Elements 5.3). It
+//   (a) `form.bulk` on a table or grid with `edit: cells`: the Save bar is Drishti Elements' BulkBar (drishti-inputs-runs, Elements 5.3). It
 //       holds every cell change the reader makes as a record {key, values, version?}, counts the rows, refuses a row above the contract's
 //       `max`, raises one `save` with the records, and shows the answer's problems (`records[i].<field>`) at their cells. The page
 //       (app_view.js) hands it the cell changes and its save to the host's `bulk` hook; this file holds the pure facts and the mount.
@@ -19,7 +19,7 @@ const own = Object.prototype.hasOwnProperty;
 /** The language's ceiling of records in one bulk request (SPEC 2.21.6: an input's `max` above 500 is refused). */
 export const BULK_CEILING = 500;
 /** The Elements library that holds the Save bar. */
-export const BULK_LIBRARY = 'drishti-inputs-more';
+export const BULK_LIBRARY = 'drishti-inputs-runs';
 
 /** The words of the bulk glue (a host may pass its own through options.messages). */
 export const BULK_WORDS = Object.freeze({
@@ -60,7 +60,7 @@ export function barProblems(answer) {
 /**
  * Mounts Elements' BulkBar for one bulk panel. Answers the bar; its `save` goes to o.save(records), whose FormAnswer goes back to it
  * (saved, failed in words, or problems at their cells); `discard` and `change` go to o.changed().
- * @param {Object} lib the loaded drishti-inputs-more library (its BulkBar)
+ * @param {Object} lib the loaded drishti-inputs-runs library (its BulkBar)
  * @param {Element} at where the bar is drawn
  * @param {Object} spec the panel's bulk facts (bulkOf)
  * @param {{save: function(Object[]): Promise<Object>, changed: function(): void, label?: string}} o

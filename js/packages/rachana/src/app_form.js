@@ -12,7 +12,7 @@
 
 import { el, attr } from './nodes.js';
 import { uploadOf, mountUpload, UPLOAD_LIBRARY } from './app_upload.js';
-import { rowsOf, mountRows, ROWS_LIBRARY } from './app_rows.js';
+import { rowsOf, mountRows, ROWS_LIBRARY, ROWS_PART } from './app_rows.js';
 
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (v == null ? '' : String(v));
@@ -103,14 +103,20 @@ export const appFormKind = {
     };
     const library = (name) => (load ? Promise.resolve().then(() => load(name)).catch(() => null) : Promise.resolve(null));
     const needs = (pred) => fields.some(pred);
-    const ready = Promise.all([plainBox || needs(rowsOf) ? library(ROWS_LIBRARY) : null, needs(uploadOf) ? library(UPLOAD_LIBRARY) : null]).then(([F, M]) => {
+    // the rows editor is a part of the forms library; a host whose loader hands a library that already holds Rows has no kernel to ask
+    const rowsPart = (F) => {
+      const k = globalThis.Drishti && Drishti.elements && Drishti.elements.kernel;
+      return k && typeof k.loadPart === 'function' ? Promise.resolve().then(() => k.loadPart(ROWS_LIBRARY, ROWS_PART)).catch(() => null) : F;
+    };
+    const ready = Promise.all([plainBox || needs(rowsOf) ? library(ROWS_LIBRARY) : null, needs(uploadOf) ? library(UPLOAD_LIBRARY) : null])
+      .then(async ([F, M]) => [F, M, needs(rowsOf) ? await rowsPart(F) : null]).then(([F, M, R]) => {
       if (gone) return;
       fields.forEach((f) => {
         const u = uploadOf(f), r = rowsOf(f), at = places.get(text(f.id));
         if (!at) return;
         try {
           if (u) ups.set(u.id, mountUpload(M, at, u, { upload: hook('upload'), panel: text(panel.id), words }));
-          else rows.set(r.id, mountRows(F, at, r, given[r.id]));
+          else rows.set(r.id, mountRows(R, at, r, given[r.id]));
         } catch (e) {
           unpainted.push(text(f.id));
           attr(doc, at, 'data-unpainted', '');

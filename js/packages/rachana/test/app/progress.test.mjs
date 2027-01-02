@@ -75,7 +75,7 @@ test('a new read goes to the same element (it keeps its once-per-run memory); no
   vm.datasets.runs.rows = [{ id: 'r2', state: 'done' }];
   await handle.update(panelOf(vm));
   assert.equal(handle.component().rowsSeen.length, 2);
-  const missing = mount(progressView(), { elementLibrary: fakeLibraries({ missing: ['drishti-inputs-more'] }) });
+  const missing = mount(progressView(), { elementLibrary: fakeLibraries({ missing: ['drishti-inputs-runs'] }) });
   await missing.handle.ready;
   assert.match(missing.body.textContent, /cannot be drawn here/);
 });

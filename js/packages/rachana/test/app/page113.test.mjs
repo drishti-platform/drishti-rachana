@@ -62,7 +62,7 @@ test('a form with upload and rows fields: Elements draws both; a send carries th
   const ctx = { doc, hook: (n) => hooks[n] || null, fire: async (id, trigger, mark, values) => { fired.push({ id, trigger, values }); return { problems: [{ field: 'lines[0].amount', message: 'An amount is needed' }, { message: 'Try later' }] }; } };
   const k = appFormKind.paint(body, out.panels[0], ctx);
   await k.ready;
-  assert.deepEqual(libs.loaded.sort(), ['drishti-inputs-forms', 'drishti-inputs-more']);
+  assert.deepEqual(libs.loaded.sort(), ['drishti-inputs-forms', 'drishti-inputs-forms:rows', 'drishti-inputs-runs']);
   k.rows('lines').editor.errors = { 'lines[0].account': 'Account is needed' };          // the editor's own check (Elements)
   const held = await k.send();
   assert.equal(held.outcome, 'refused', 'the editor finds a problem: the send is held');
@@ -81,7 +81,7 @@ test('a form with upload and rows fields: Elements draws both; a send carries th
 
 test('a form whose Elements library cannot be loaded leaves its field unpainted, in words, and holds the send', async () => {
   const doc = fakeDocument(), body = doc.createElement('div'), fired = [];
-  const hooks = { upload: async () => REPLY, elementLibrary: fakeLibraries({ missing: ['drishti-inputs-more'] }) };
+  const hooks = { upload: async () => REPLY, elementLibrary: fakeLibraries({ missing: ['drishti-inputs-runs'] }) };
   const k = appFormKind.paint(body, forPanelPainter(formView()).vm.panels[0], { doc, hook: (n) => hooks[n] || null, fire: async (...a) => { fired.push(a); return {}; } });
   await k.ready;
   assert.ok(body.find('data-unpainted'));
@@ -217,4 +217,33 @@ test('a compiled table\'s rows are moved by the key the compiler writes on each 
   assert.equal((await page.move('list', { trigger: 'reorder', key: 'T1', before: 'T2' })).ok, false, 'where it is already');
   page.picks.set('list', ['T1']);
   assert.match(page.selected('list').why, /carry only their keys/);
+});
+
+test('a move dragged in the panel painter is answered by answerMove and drawn once: no pending mark or refusal note of the page\'s own', async () => {
+  const { p } = placed();
+  const answered = [];
+  p.handle.answerMove = (panel, key, result) => answered.push([panel, key, result]);
+  let reply, during;
+  const host = { run: async () => { during = { stage: datasetRows(p.viewModel, 'tasks').find((r) => r.ID === 't1').STAGE, notices: p.viewModel.panels[0].notices }; return reply; }, refresh: async () => {} };
+  const page = new AppPage({ painter: p, host });
+  await page.paint(dragView());
+  const settle = () => new Promise((res) => setTimeout(res, 0));
+  reply = { done: true, outcome: 'sent' };
+  p.dispatch('elements-view:move', { panel: 'tasks', key: 't1', to: 'done' });
+  await settle();
+  assert.deepEqual(during, { stage: 'todo', notices: undefined }, 'the painter\'s layer draws it: the page adds no drawing');
+  assert.deepEqual(answered, [['tasks', 't1', {}]]);
+  reply = { done: false, outcome: 'refused', words: 'The task is locked' };
+  p.dispatch('elements-view:move', { panel: 'tasks', key: 't1', to: 'doing' });
+  await settle();
+  assert.deepEqual(answered[1], ['tasks', 't1', { refused: 'The task is locked' }]);
+  assert.equal(p.viewModel.panels[0].notices, undefined, 'the words are on the item, not said a second time');
+  p.dispatch('elements-view:move', { panel: 'tasks', key: 'nobody', to: 'done' });
+  await settle();
+  assert.equal(answered[2][1], 'nobody');
+  assert.ok(answered[2][2].refused, 'a gesture the page cannot run is answered too, never left saving');
+  reply = { done: true, outcome: 'sent' };
+  p.dispatch('elements-view:drop', { panel: 'bin', type: 'task', key: 't2' });
+  await settle();
+  assert.deepEqual(answered[3], ['bin', 't2', {}]);
 });

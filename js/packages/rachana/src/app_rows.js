@@ -2,7 +2,7 @@
 // Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
 //
 // Line items in a form: the field type `rows` (SPEC 2.21.7; ViewModel contract 1.13: FormField.rows {fields, min, max, key?}). The editor is
-// Drishti Elements' Rows (drishti-inputs-forms, Elements 5.3): a live form over one list of records, with its own controls, checks, keyboard
+// Drishti Elements' Rows (the part `rows` of drishti-inputs-forms, Elements 5.3): a live form over one list of records, with its own controls, checks, keyboard
 // and words, adding, removing and reordering within min and max. This file is the glue: the field's facts become the editor's options, the
 // value is its records (only the row's declared fields, at most 200), a send is held while the editor's own check finds a problem, and the
 // server's FormAnswer problems, which name `<field>[i].<row field>`, go back to it (setProblems). The painter decides nothing: the server
@@ -13,6 +13,8 @@ const text = (v) => (v == null ? '' : String(v));
 
 /** The Elements library that holds the rows editor. */
 export const ROWS_LIBRARY = 'drishti-inputs-forms';
+/** The part of that library the editor is in (the kernel's loadPart). */
+export const ROWS_PART = 'rows';
 /** The most rows a `rows` field holds (SPEC 2.21.7: `max` 1..200). */
 export const ROWS_CEILING = 200;
 /** The field types a row does not take (SPEC 2.21.7). */
@@ -52,7 +54,7 @@ export function rowsProblems(spec, problems) {
 
 /**
  * Mounts Elements' Rows for one rows field. Answers {editor, value(), problems(), answered(problems), dispose()}.
- * @param {Object} lib the loaded drishti-inputs-forms library (its Rows)
+ * @param {Object} lib the loaded part `rows` of drishti-inputs-forms (its Rows)
  * @param {Element} at where the editor is drawn
  * @param {Object} spec the field's facts (rowsOf)
  * @param {Object[]} [given] the field's value as the server gave it
