@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Drishti Rachana. Proprietary: see the LICENSE file at the root of this repository.
-"""The steps of docs/RACHANA_IN_SPA.md on the files tools/release/spa_packages.py builds: the guide's own page, script and policy."""
+"""The steps of docs/RACHANA_IN_SPA.md on the files tools/release/spa_packages.py builds: their names, and the guide's own page, script and policy."""
 import functools
 import http.server
+import json
 import re
 import shutil
 import subprocess
 import sys
+import tarfile
 import threading
 import zipfile
 from pathlib import Path
@@ -42,6 +44,18 @@ def public(built, tmp_path_factory):
     (site / "index.html").write_text(PAGE, encoding="utf-8")
     (site / "app.js").write_text(SCRIPT, encoding="utf-8")
     return site
+
+
+def test_the_names_the_guide_gives_are_the_files_built_for_any_version(tmp_path):
+    version = "2027.1.0"
+    built = spa_packages.build(version, tmp_path)
+    named = {n.replace("<version>", version) for n in re.findall(r"`(drishti-rachana-<version>[^`/]*\.(?:tgz|zip))`", GUIDE)}
+    assert named == {f.name for f in built}
+    (folder,) = re.findall(r"`(drishti-rachana-<version>-browser)/`", GUIDE)
+    with zipfile.ZipFile(built[1]) as z:
+        assert {n.split("/")[0] for n in z.namelist()} == {folder.replace("<version>", version)}
+    with tarfile.open(built[0]) as tar:
+        assert json.load(tar.extractfile("package/package.json"))["version"] == version
 
 
 def test_every_file_the_page_names_is_in_the_zip(public):
