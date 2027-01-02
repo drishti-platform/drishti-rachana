@@ -43422,7 +43422,8 @@ var yo={},mo={};var xo,_o=function(){function t(t,e,n){var i=this;this._sleepAft
         const g = this.held;
         if (g.float) { g.float.style.setProperty('--dv-drag-x', x + 'px'); g.float.style.setProperty('--dv-drag-y', y + 'px'); }
         this.edgeScroll(y);
-        const under = this.doc.elementFromPoint ? this.doc.elementFromPoint(x, y) : null;
+        const top = this.root.getRootNode ? this.root.getRootNode() : null, hit = top && typeof top.elementFromPoint === 'function' ? top : this.doc;
+        const under = hit.elementFromPoint ? hit.elementFromPoint(x, y) : null;
         const target = this.whereIs(under, x, y);
         this.unmark();
         g.over = target;
